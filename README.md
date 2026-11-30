@@ -1,1 +1,1 @@
-# queuewise
+# QueueWise (Campus Service Queue Manager)
