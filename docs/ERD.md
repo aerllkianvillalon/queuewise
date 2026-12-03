@@ -19,7 +19,6 @@ erDiagram
         varchar student_number UK "students only"
         int counter_id FK "staff only"
         boolean is_active
-        int token_version
         datetime created_at
     }
     counters {
@@ -52,15 +51,10 @@ erDiagram
         int active_student_id UK "generated"
         int serving_counter_id UK "generated"
     }
-    login_attempts {
-        varchar limit_key PK
-        int tries
-        datetime reset_at
-    }
 ```
 
 `(service_type_id, counter_id)` is one combined foreign key, so an entry's counter always matches its service.
 `(counter_id, queue_date, queue_number)` is unique.
 
 `ticket_code`, `counter_name` and `service_name` are copied on purpose, so renaming a counter or
-service does not change old records. `login_attempts` stands alone: it only counts tries.
+service does not change old records.
