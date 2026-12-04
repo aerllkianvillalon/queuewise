@@ -43,6 +43,16 @@ p { margin: .25rem 0 .75rem; }
   .sidebar.collapsed .logout { padding-inline: 0; gap: 0; }
 }
 
+.brand { display: flex; align-items: center; gap: .65rem; font-size: 1.3rem; font-weight: 800; }
+.brand span { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 8px; background: var(--ticket); color: var(--ink); }
+.sidebar nav { display: flex; flex-direction: column; gap: .3rem; }
+.sidebar nav a { display: flex; align-items: center; gap: .75rem; color: #d3e6e2; text-decoration: none; padding: .75rem .85rem; border-radius: 8px; font-weight: 500; white-space: nowrap; transition: background-color .15s; }
+.sidebar nav a:hover { background: #ffffff14; }
+.sidebar nav a.active { background: white; color: var(--primary-dark); font-weight: 700; }
+.account { margin-top: auto; display: grid; gap: .85rem; padding-top: 1rem; border-top: 1px solid #ffffff26; }
+.who { display: flex; align-items: center; gap: .7rem; }
+.who strong, .who small { display: block; }
+.who small { color: #b7d1cc; }
 .avatar { display: inline-grid; place-items: center; flex: none; width: 2.35rem; height: 2.35rem; border-radius: 50%; background: var(--ticket); color: var(--ink); font-size: .85rem; font-weight: 800; }
 
 .page-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: .75rem; margin-bottom: 1.5rem; }
@@ -53,6 +63,8 @@ p { margin: .25rem 0 .75rem; }
 button, .button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; font: inherit; font-weight: 700; padding: .65rem 1.15rem; border: 1px solid transparent; border-radius: 8px; background: var(--primary); color: white; cursor: pointer; text-decoration: none; transition: background-color .15s; }
 button:hover, .button:hover { background: var(--primary-dark); }
 button:disabled, button:disabled:hover { background: #c9d4d2; color: #3f5457; cursor: default; }
+button.secondary { background: white; color: var(--ink); border-color: var(--line); }
+button.secondary:hover { background: var(--bg); }
 :focus-visible { outline: 3px solid #2f80ed; outline-offset: 2px; }
 
 /* Summary tiles */
@@ -74,6 +86,16 @@ dialog::backdrop { background: #0a423d99; }
 
 /* Phones: the menu moves to the bottom of the screen */
 @media (max-width: 860px) {
+  .shell { display: block; background: none; }
+  .shell main { padding: 1.25rem 1rem 6.5rem; }
+  .sidebar { position: static; height: auto; padding: .85rem 1rem; flex-direction: row; justify-content: space-between; align-items: center; }
+  .menu-button { display: none; }
+  .menu { display: contents; }
+  .sidebar nav { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; flex-direction: row; gap: .15rem; padding: .4rem .3rem calc(.4rem + env(safe-area-inset-bottom)); background: var(--primary-dark); }
+  .sidebar nav a { flex: 1; min-width: 0; flex-direction: column; gap: .15rem; padding: .45rem .1rem; font-size: .75rem; }
+  .account { margin: 0; padding: 0; border: 0; }
+  .who { display: none; }
+  .logout { padding: .4rem .75rem; font-size: .9rem; }
   .today { display: none; }
 }
 
@@ -85,6 +107,12 @@ dialog::backdrop { background: #0a423d99; }
   td, tbody tr:last-child td { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .45rem 0; border: 0; text-align: right; }
   td::before { content: attr(data-label); color: var(--muted); font-size: .875rem; text-align: left; }
 }
+
+/* Open sidebar: logo on the left, hamburger on the right */
+.sidebar:not(.collapsed) .menu-button { margin-left: auto; }
+.sidebar:not(.collapsed) { padding-inline: .75rem; }
+.sidebar-top { gap: .35rem; }
+.sidebar-top .brand { gap: .5rem; font-size: 1.2rem; }
 
 /* Dates and times stay on one line */
 @media (min-width: 641px) {
@@ -105,4 +133,10 @@ dialog::backdrop { background: #0a423d99; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Very narrow phones: the admin menu has five items */
+@media (max-width: 360px) {
+  .sidebar nav { gap: 0; padding-inline: .1rem; }
+  .sidebar nav a { padding-inline: 0; font-size: .62rem; }
 }
