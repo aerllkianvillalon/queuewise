@@ -1,0 +1,26 @@
+// Small line icons drawn with SVG paths, so no icon package is needed.
+const paths = {
+  ticket: 'M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z M14 7v2 M14 11v2 M14 15v2',
+  clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7v5l3 2',
+  window: 'M4 4h16v16H4z M4 10h16 M9 15h6',
+  list: 'M9 6h11 M9 12h11 M9 18h11 M4 6h1 M4 12h1 M4 18h1',
+  tag: 'M4 4h7l9 9l-7 7l-9-9z M8 8h.01',
+  people: 'M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 1 0 0 7z M3 20c0-4 2.5-6 6-6s6 2 6 6 M16 5a3 3 0 0 1 0 6 M18 14c2 .8 3 2.8 3 6',
+  chart: 'M4 20h16 M7 20v-7 M12 20V5 M17 20v-10',
+  check: 'M5 12l5 5l9-10',
+  pause: 'M9 6v12 M15 6v12',
+  search: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M16 16l4 4',
+  menu: 'M4 6h16 M4 12h16 M4 18h16',
+  user: 'M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8z M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7',
+  download: 'M12 4v11 M7 11l5 5l5-5 M5 20h14',
+  logout: 'M10 4H5v16h5 M15 8l4 4l-4 4 M19 12H9',
+};
+
+export default function Icon({ name }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={paths[name]} />
+    </svg>
+  );
+}
