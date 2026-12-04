@@ -6,6 +6,7 @@ import { errorHandler } from './middleware/errors.js';
 import auth from './routes/auth.js';
 import options from './routes/options.js';
 import queue from './routes/queue.js';
+import admin from './routes/admin.js';
 
 // Anyone who knows or guesses this secret can fake a login, even as admin.
 const secret = process.env.JWT_SECRET || '';
@@ -29,6 +30,7 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', auth);
 app.use('/api/options', options);
 app.use('/api/queue', queue);
+app.use('/api/admin', admin);
 
 app.use((req, res) => res.status(404).json({ message: 'Route not found.' }));
 app.use(errorHandler);
