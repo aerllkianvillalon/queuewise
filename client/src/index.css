@@ -65,6 +65,11 @@ button:hover, .button:hover { background: var(--primary-dark); }
 button:disabled, button:disabled:hover { background: #c9d4d2; color: #3f5457; cursor: default; }
 button.secondary { background: white; color: var(--ink); border-color: var(--line); }
 button.secondary:hover { background: var(--bg); }
+button.danger { background: var(--danger); }
+button.danger:hover { background: #86241e; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.actions.end { justify-content: flex-end; }
+td .actions { flex-wrap: nowrap; }
 :focus-visible { outline: 3px solid #2f80ed; outline-offset: 2px; }
 
 .field { display: block; margin-bottom: 1rem; font-weight: 500; }
@@ -76,16 +81,33 @@ button.secondary:hover { background: var(--bg); }
 .stat strong { display: block; font-size: 1.65rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
 
 /* Table card */
+.table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .8rem 1.1rem; border-bottom: 1px solid var(--line); }
 th { background: var(--soft); font-size: .875rem; color: var(--muted); white-space: nowrap; }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: var(--soft); }
+.no-rows { text-align: center; color: var(--muted); padding: 2rem 1rem; margin: 0; }
+.badge { display: inline-block; padding: .15rem .7rem; border-radius: 99px; font-size: .85rem; font-weight: 700; text-transform: capitalize; }
+.badge.waiting { background: #fff0c9; color: #6b4a00; }
+.badge.serving { background: #dbeafe; color: #1e4590; }
+.badge.skipped { background: #fbe0dd; color: #8c231c; }
 .message { margin: .75rem 0 0; padding: .65rem .85rem; border-radius: 8px; }
 .message.success { background: #d8f2df; color: #17602e; }
 
 dialog { width: min(400px, calc(100vw - 2rem)); padding: 1.5rem; border: 0; border-radius: 14px; border-top: 6px solid var(--ticket); color: var(--ink); box-shadow: 0 30px 70px -20px #0008; }
 dialog::backdrop { background: #0a423d99; }
+
+/* Ticket */
+.ticket { background: var(--surface); border-radius: 18px; overflow: hidden; text-align: center; border: 1px solid var(--line); box-shadow: 0 24px 50px -32px #0a423dcc; }
+.ticket-top { position: relative; background: var(--ticket); padding: 1.5rem 1rem 1.75rem; border-bottom: 3px dashed #8a6a16; }
+.ticket-top::before, .ticket-top::after { content: ''; position: absolute; bottom: -15px; width: 28px; height: 28px; border-radius: 50%; background: var(--bg); z-index: 1; }
+.ticket-top::before { left: -15px; }
+.ticket-top::after { right: -15px; }
+.ticket-top p { margin: 0; }
+.ticket-title { font-weight: 700; font-size: 1.1rem; }
+.ticket-code { font-size: clamp(4.5rem, 14vw, 7.5rem); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.ticket-stub { padding: 1.5rem 1.25rem; }
 
 /* Phones: the menu moves to the bottom of the screen */
 @media (max-width: 860px) {
@@ -116,6 +138,9 @@ dialog::backdrop { background: #0a423d99; }
 .sidebar:not(.collapsed) { padding-inline: .75rem; }
 .sidebar-top { gap: .35rem; }
 .sidebar-top .brand { gap: .5rem; font-size: 1.2rem; }
+
+/* Cancel and now serving */
+.badge.cancelled { background: #e4eae9; color: #41555a; }
 
 /* Dates and times stay on one line */
 @media (min-width: 641px) {
