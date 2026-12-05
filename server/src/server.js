@@ -8,6 +8,7 @@ import options from './routes/options.js';
 import queue from './routes/queue.js';
 import staff from './routes/staff.js';
 import admin from './routes/admin.js';
+import history from './routes/history.js';
 
 // Anyone who knows or guesses this secret can fake a login, even as admin.
 const secret = process.env.JWT_SECRET || '';
@@ -33,6 +34,7 @@ app.use('/api/options', options);
 app.use('/api/queue', queue);
 app.use('/api/staff', staff);
 app.use('/api/admin', admin);
+app.use('/api/history', history);
 
 app.use((req, res) => res.status(404).json({ message: 'Route not found.' }));
 app.use(errorHandler);
