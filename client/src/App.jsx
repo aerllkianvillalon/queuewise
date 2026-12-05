@@ -3,10 +3,12 @@ import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { useAuth, homeFor } from './context/AuthContext.jsx';
 import Login from './pages/student/Login.jsx';
+import TakeNumber from './pages/student/TakeNumber.jsx';
 import Register from './pages/student/Register.jsx';
 
-// Pages are added to this list as they are built.
-const pages = [];
+const pages = [
+  { path: '/take', roles: ['student'], element: <TakeNumber /> },
+];
 
 export default function App() {
   const { user, loading } = useAuth();

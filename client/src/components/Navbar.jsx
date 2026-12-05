@@ -5,7 +5,7 @@ import Avatar from './Avatar.jsx';
 import Icon from './Icon.jsx';
 
 const links = {
-  student: [],
+  student: [['/take', 'Take a number', 'ticket'] ],
   staff: [],
   admin: [],
 };
