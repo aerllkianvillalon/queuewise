@@ -7,7 +7,11 @@ import Icon from './Icon.jsx';
 const links = {
   student: [['/take', 'Take a number', 'ticket'] ],
   staff: [],
-  admin: [],
+  admin: [
+    ['/admin/counters', 'Counters', 'window'],
+    
+    
+  ],
 };
 
 // Remembering the sidebar size is only a convenience, so errors are ignored.
