@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { api } from '../api/api.js';
 import useLoad from '../api/useLoad.js';
+import ConfirmDialog from './ConfirmDialog.jsx';
 import DataTable from './DataTable.jsx';
 import FormField from './FormField.jsx';
 import Icon from './Icon.jsx';
@@ -9,7 +10,7 @@ import Message from './Message.jsx';
 import PageHeader from './PageHeader.jsx';
 import Stat from './Stat.jsx';
 
-// One reusable list + add/edit screen. Each admin page passes its own props.
+// One reusable list + add/edit/delete screen. Each admin page passes its own props.
 //   nameKey:  the field that names a record (used in messages)
 //   summary:  function(rows) that returns the summary tiles
 //   searchText: function(row) that returns the text the search box looks in
@@ -22,6 +23,8 @@ export default function CrudPage({
   const [formError, setFormError] = useState('');
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
+  const [deleting, setDeleting] = useState(null);
+  const [deleteError, setDeleteError] = useState('');
   const [busy, setBusy] = useState(false);
   const formRef = useRef(null);
 
@@ -38,6 +41,7 @@ export default function CrudPage({
     setEditingId(row.id);
     setFormError('');
     setNotice('');
+    setDeleteError('');
     // On phones the form is above the list, so bring it into view.
     formRef.current.scrollIntoView({ block: 'nearest' });
     formRef.current.querySelector('input, select').focus({ preventScroll: true });
@@ -48,6 +52,7 @@ export default function CrudPage({
     setBusy(true);
     setNotice('');
     setFormError('');
+    setDeleteError('');
     try {
       await api(editingId ? `${path}/${editingId}` : path, {
         method: editingId ? 'PUT' : 'POST',
@@ -63,12 +68,28 @@ export default function CrudPage({
     }
   }
 
+  async function confirmDelete() {
+    const row = deleting;
+    setDeleting(null);
+    setNotice('');
+    setDeleteError('');
+    try {
+      await api(`${path}/${row.id}`, { method: 'DELETE' });
+      setNotice(`${row[nameKey]} deleted.`);
+      if (editingId === row.id) reset();
+      await reload();
+    } catch (err) {
+      setDeleteError(err.message); // shown beside the list, where the user clicked
+    }
+  }
+
   const actions = {
     key: 'actions',
     label: 'Actions',
     render: (row) => (
       <div className="actions">
         <button className="secondary small" onClick={() => startEdit(row)}>Edit</button>
+        <button className="danger-text small" onClick={() => setDeleting(row)}>Delete</button>
       </div>
     ),
   };
@@ -112,7 +133,7 @@ export default function CrudPage({
             </label>
             {data && <span className="muted">{shown.length} of {data.length}</span>}
           </div>
-          <Message text={error} />
+          <Message text={error || deleteError} />
           <Message text={notice} type="success" />
           {data
             ? <DataTable columns={[...columns, actions]} rows={shown}
@@ -120,6 +141,9 @@ export default function CrudPage({
             : !error && <Loading />}
         </section>
       </div>
+      <ConfirmDialog open={Boolean(deleting)} title={`Delete ${noun}?`}
+        message={deleting ? `${deleting[nameKey]} will be permanently deleted.` : ''}
+        onConfirm={confirmDelete} onCancel={() => setDeleting(null)} />
     </>
   );
 }
