@@ -5,9 +5,11 @@ import { useAuth, homeFor } from './context/AuthContext.jsx';
 import Login from './pages/student/Login.jsx';
 import TakeNumber from './pages/student/TakeNumber.jsx';
 import Register from './pages/student/Register.jsx';
+import Counters from './pages/admin/Counters.jsx';
 
 const pages = [
   { path: '/take', roles: ['student'], element: <TakeNumber /> },
+  { path: '/admin/counters', roles: ['admin'], element: <Counters /> },
 ];
 
 export default function App() {
