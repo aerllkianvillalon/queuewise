@@ -5,13 +5,17 @@ import { useAuth, homeFor } from './context/AuthContext.jsx';
 import Login from './pages/student/Login.jsx';
 import TakeNumber from './pages/student/TakeNumber.jsx';
 import Register from './pages/student/Register.jsx';
+import MyStatus from './pages/student/MyStatus.jsx';
 import StaffDashboard from './pages/staff/StaffDashboard.jsx';
 import Counters from './pages/admin/Counters.jsx';
+import ServiceTypes from './pages/admin/ServiceTypes.jsx';
 
 const pages = [
   { path: '/take', roles: ['student'], element: <TakeNumber /> },
+  { path: '/status', roles: ['student'], element: <MyStatus /> },
   { path: '/staff', roles: ['staff'], element: <StaffDashboard /> },
   { path: '/admin/counters', roles: ['admin'], element: <Counters /> },
+  { path: '/admin/services', roles: ['admin'], element: <ServiceTypes /> },
 ];
 
 export default function App() {

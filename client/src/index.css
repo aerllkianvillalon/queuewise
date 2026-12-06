@@ -73,6 +73,8 @@ button.secondary { background: white; color: var(--ink); border-color: var(--lin
 button.secondary:hover { background: var(--bg); }
 button.danger { background: var(--danger); }
 button.danger:hover { background: #86241e; }
+button.danger-text { background: transparent; color: var(--danger); }
+button.danger-text:hover { background: #fbe9e7; }
 button.gold { background: var(--ticket); color: var(--ink); }
 button.gold:hover { background: #ffd877; }
 button.gold:disabled, button.gold:disabled:hover { background: #ffffff26; color: #d3e6e2; }
@@ -157,6 +159,13 @@ dialog::backdrop { background: #0a423d99; }
 .ticket-title { font-weight: 700; font-size: 1.1rem; }
 .ticket-code { font-size: clamp(4.5rem, 14vw, 7.5rem); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .ticket-stub { padding: 1.5rem 1.25rem; }
+.ticket-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.turn { font-size: 1.2rem; font-weight: 700; margin: .9rem 0 0; }
+.queue-line { display: flex; align-items: center; gap: .75rem; margin: 1.25rem 0 1.5rem; }
+.line-end { padding: .45rem .7rem; border-radius: 8px; background: var(--primary-dark); color: white; font-size: .85rem; font-weight: 700; }
+.line-people { flex: 1; display: flex; align-items: center; gap: .55rem; min-width: 0; padding: .25rem 0 .5rem; border-bottom: 3px dotted var(--line); }
+.dot { width: 1.35rem; height: 1.35rem; flex: 0 1 1.35rem; border-radius: 50%; background: #9db9b4; }
+.dot.you { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; background: var(--ticket); font-size: .85rem; font-weight: 800; box-shadow: 0 0 0 4px #ffc94a55; }
 
 /* Login */
 body:has(.login) main { padding: 0; }
@@ -228,6 +237,11 @@ body:has(.login) main { padding: 0; }
 
 /* Cancel and now serving */
 .badge.cancelled { background: #e4eae9; color: #41555a; }
+.now-serving { margin: .9rem 0 0; }
+.now-serving b { display: inline-block; margin-left: .35rem; padding: .15rem .75rem; border-radius: 8px; background: var(--primary-dark); color: var(--ticket); font-size: 1.15rem; }
+.your-turn .ticket { border: 3px solid var(--primary); animation: attention 1.4s ease-in-out infinite; }
+.your-turn .turn { padding: .85rem; border-radius: 8px; background: var(--primary-dark); color: white; font-size: 1.35rem; }
+@keyframes attention { 50% { box-shadow: 0 0 0 10px #ffc94a99; } }
 
 /* Dates and times stay on one line */
 @media (min-width: 641px) {

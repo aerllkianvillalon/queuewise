@@ -5,11 +5,11 @@ import Avatar from './Avatar.jsx';
 import Icon from './Icon.jsx';
 
 const links = {
-  student: [['/take', 'Take a number', 'ticket'] ],
+  student: [['/take', 'Take a number', 'ticket'], ['/status', 'My status', 'clock']],
   staff: [['/staff', 'Dashboard', 'window'] ],
   admin: [
     ['/admin/counters', 'Counters', 'window'],
-    
+    ['/admin/services', 'Services', 'tag'],
     
   ],
 };
