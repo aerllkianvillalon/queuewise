@@ -6,7 +6,7 @@ import Icon from './Icon.jsx';
 
 const links = {
   student: [['/take', 'Take a number', 'ticket'] ],
-  staff: [],
+  staff: [['/staff', 'Dashboard', 'window'] ],
   admin: [
     ['/admin/counters', 'Counters', 'window'],
     
