@@ -5,18 +5,18 @@ import { useAuth, homeFor } from './context/AuthContext.jsx';
 import Login from './pages/student/Login.jsx';
 import TakeNumber from './pages/student/TakeNumber.jsx';
 import Register from './pages/student/Register.jsx';
+import StaffDashboard from './pages/staff/StaffDashboard.jsx';
 import Counters from './pages/admin/Counters.jsx';
 
 const pages = [
   { path: '/take', roles: ['student'], element: <TakeNumber /> },
+  { path: '/staff', roles: ['staff'], element: <StaffDashboard /> },
   { path: '/admin/counters', roles: ['admin'], element: <Counters /> },
 ];
 
 export default function App() {
   const { user, loading } = useAuth();
   if (loading) return <main>Loading…</main>;
-  // Temporary: removed once every role has its first page.
-  const homeReady = user && pages.some((page) => page.path === homeFor(user.role));
 
   return (
     <div className={user ? 'shell' : undefined}>
@@ -32,9 +32,7 @@ export default function App() {
               element={<ProtectedRoute roles={page.roles}>{page.element}</ProtectedRoute>}
             />
           ))}
-          <Route path="*" element={user && !homeReady
-            ? <p>Your pages are not built yet. They arrive in later tasks.</p>
-            : <Navigate to={user ? homeFor(user.role) : '/login'} replace />} />
+          <Route path="*" element={<Navigate to={user ? homeFor(user.role) : '/login'} replace />} />
         </Routes>
       </main>
     </div>
