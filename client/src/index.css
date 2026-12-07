@@ -54,6 +54,7 @@ p { margin: .25rem 0 .75rem; }
 .who strong, .who small { display: block; }
 .who small { color: #b7d1cc; }
 .avatar { display: inline-grid; place-items: center; flex: none; width: 2.35rem; height: 2.35rem; border-radius: 50%; background: var(--ticket); color: var(--ink); font-size: .85rem; font-weight: 800; }
+.person { display: inline-flex; align-items: center; gap: .65rem; font-weight: 700; }
 
 .page-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: .75rem; margin-bottom: 1.5rem; }
 .page-header p { margin: .25rem 0 0; }

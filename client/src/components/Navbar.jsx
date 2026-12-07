@@ -10,6 +10,7 @@ const links = {
   admin: [
     ['/admin/counters', 'Counters', 'window'],
     ['/admin/services', 'Services', 'tag'],
+    ['/admin/staff', 'Staff', 'people'],
     
   ],
 };
