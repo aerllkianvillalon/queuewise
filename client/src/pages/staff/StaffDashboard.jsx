@@ -1,9 +1,13 @@
 import { useState } from 'react';
+import { api } from '../../api/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import useLoad from '../../api/useLoad.js';
 import DataTable from '../../components/DataTable.jsx';
+import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import ChoiceGroup from '../../components/ChoiceGroup.jsx';
+import Icon from '../../components/Icon.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
+import Ticket from '../../components/Ticket.jsx';
 import Message from '../../components/Message.jsx';
 import { formatClass, formatTime } from '../../format.js';
 import StatusBadge from '../../components/StatusBadge.jsx';
@@ -25,26 +29,74 @@ export default function StaffDashboard() {
   const assigned = user.counter_id; // empty means this staff member can use any counter
   const [counterId, setCounterId] = useState(assigned ? String(assigned) : '');
   const queue = useLoad(counterId && `/staff/counters/${counterId}/queue`, 5000);
+  const [actionError, setActionError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [skipping, setSkipping] = useState(null); // the entry waiting for "are you sure?"
+
+  async function run(path, method, body) {
+    setBusy(true);
+    setActionError('');
+    try {
+      await api(path, { method, body });
+    } catch (err) {
+      setActionError(err.message);
+    }
+    await queue.reload();
+    setBusy(false);
+  }
+
   const rows = queue.data || [];
+  const current = rows.find((row) => row.status === 'serving');
+  const finish = (status) => run(`/staff/entries/${current.id}`, 'PATCH', { status });
+
+  const waiting = rows.filter((row) => row.status === 'waiting');
+
   return (
     <>
       <PageHeader title="Staff dashboard">
         {assigned ? 'Call students at your counter in order.' : 'Choose your counter, then call students in order.'}
       </PageHeader>
-      <ChoiceGroup legend="Counter" name="counter" value={counterId}
+      <ChoiceGroup legend="Counter" name="counter" value={counterId} disabled={busy}
         options={(options.data?.counters || [])
           .filter((c) => !assigned || c.id === assigned).map((c) => ({ value: c.id, label: c.name, mark: c.prefix }))}
-        onChange={setCounterId} />
-      <Message text={options.error || queue.error} />
+        onChange={(id) => { setCounterId(id); setActionError(''); }} />
+      <Message text={options.error || queue.error || actionError} />
 
       {counterId && queue.data && (
         <>
+          <div>
+            {current ? (
+              <Ticket code={current.code} title="Now serving"
+                subtitle={`${current.student_name} (${formatClass(current)}), ${current.service_name}`}>
+                <div className="actions center-row">
+                  <button disabled={busy} onClick={() => finish('served')}><Icon name="check" />Mark served</button>
+                  <button className="danger" disabled={busy} onClick={() => setSkipping(current)}>Skip</button>
+                </div>
+              </Ticket>
+            ) : (
+              <div className="panel empty">
+                <h2>No one is being served</h2>
+                <p className="muted">{waiting.length ? 'Ready for the next student.' : 'No one is waiting.'}</p>
+                <button disabled={busy || !waiting.length}
+                  onClick={() => run(`/staff/counters/${counterId}/call-next`, 'POST')}>
+                  <Icon name="people" />{waiting.length ? `Call ${waiting[0].code}` : 'Call next'}
+                </button>
+              </div>
+            )}
+          </div>
           <section className="card-table">
             <div className="toolbar"><h2>Today's line</h2></div>
             <DataTable columns={columns} rows={rows} emptyText="No one is waiting." />
           </section>
         </>
       )}
+      <ConfirmDialog open={Boolean(skipping)} title={`Skip ${skipping?.code || ''}?`}
+        message="The student will lose this place in line." confirmLabel="Skip student"
+        onCancel={() => setSkipping(null)}
+        onConfirm={() => {
+          setSkipping(null);
+          run(`/staff/entries/${skipping.id}`, 'PATCH', { status: 'skipped' });
+        }} />
     </>
   );
 }
