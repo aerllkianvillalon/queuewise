@@ -81,6 +81,7 @@ button.gold:disabled, button.gold:disabled:hover { background: #ffffff26; color:
 button.small { padding: .35rem .75rem; font-size: .9rem; }
 button.wide { width: 100%; margin-top: .75rem; padding: .85rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.actions.center-row { justify-content: center; }
 .actions.end { justify-content: flex-end; }
 td .actions { flex-wrap: nowrap; }
 :focus-visible { outline: 3px solid #2f80ed; outline-offset: 2px; }
