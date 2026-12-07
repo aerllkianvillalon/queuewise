@@ -3,10 +3,22 @@ import { Router } from 'express';
 import { pool, withTransaction } from '../config/db.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { HttpError, toId } from '../utils/validate.js';
-import { closeOldEntries } from '../utils/queue.js';
+import { averageServiceMinutes, closeOldEntries, estimateMinutes } from '../utils/queue.js';
 
 const router = Router();
 router.use(requireAuth);
+
+// Wait estimate for someone who would join this counter now.
+router.get('/estimate/:counterId', async (req, res) => {
+  const counterId = toId(req.params.counterId, 'counter');
+  const [[row]] = await pool.query(
+    `SELECT COUNT(*) AS ahead FROM queue_entries
+      WHERE counter_id = ? AND queue_date = CURDATE() AND status IN ('waiting','serving')`,
+    [counterId]
+  );
+  const average = await averageServiceMinutes(pool, counterId);
+  res.json({ peopleAhead: row.ahead, estimatedMinutes: estimateMinutes(average, row.ahead) });
+});
 
 // Take a queue number.
 router.post('/', requireRole('student'), async (req, res) => {
@@ -55,7 +67,22 @@ router.post('/', requireRole('student'), async (req, res) => {
   res.status(201).json(ticket);
 });
 
-// My active number today, with my position in line.
+// Leave the line. Only a waiting number can be cancelled.
+// The status check is part of the UPDATE, so if staff call this number at the same
+// moment, only one of the two actions can happen.
+router.patch('/mine/cancel', requireRole('student'), async (req, res) => {
+  const [result] = await pool.query(
+    `UPDATE queue_entries SET status = 'cancelled'
+      WHERE student_id = ? AND queue_date = CURDATE() AND status = 'waiting'`,
+    [req.user.id]
+  );
+  if (!result.affectedRows) {
+    throw new HttpError(409, 'There is no waiting number to cancel. It may have just been called.');
+  }
+  res.json({ message: 'Your number was cancelled.' });
+});
+
+// My active number today, with position and estimate.
 router.get('/mine', requireRole('student'), async (req, res) => {
   const [rows] = await pool.query(
     `SELECT q.id, q.counter_id, q.queue_number, q.status,
@@ -65,7 +92,16 @@ router.get('/mine', requireRole('student'), async (req, res) => {
         AND q.status IN ('waiting','serving')`,
     [req.user.id]
   );
-  if (!rows.length) return res.json({ entry: null });
+  if (!rows.length) {
+    // Tell the student what happened to their latest number today.
+    const [last] = await pool.query(
+      `SELECT ticket_code AS code, counter_name, status FROM queue_entries
+        WHERE student_id = ? AND queue_date = CURDATE()
+        ORDER BY id DESC LIMIT 1`,
+      [req.user.id]
+    );
+    return res.json({ entry: null, last: last[0] || null });
+  }
 
   const entry = rows[0];
   let peopleAhead = 0;
@@ -78,6 +114,7 @@ router.get('/mine', requireRole('student'), async (req, res) => {
     );
     peopleAhead = row.ahead;
   }
+  const average = await averageServiceMinutes(pool, entry.counter_id);
   const [serving] = await pool.query(
     `SELECT ticket_code AS code FROM queue_entries
       WHERE counter_id = ? AND queue_date = CURDATE() AND status = 'serving'`,
@@ -89,6 +126,7 @@ router.get('/mine', requireRole('student'), async (req, res) => {
       ...entry,
       peopleAhead,
       position: entry.status === 'waiting' ? peopleAhead + 1 : 0,
+      estimatedMinutes: estimateMinutes(average, peopleAhead),
     },
   });
 });
