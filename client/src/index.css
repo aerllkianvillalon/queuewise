@@ -148,6 +148,12 @@ dialog::backdrop { background: #0a423d99; }
 .board .stat strong { color: var(--ticket); }
 .summary { position: sticky; top: 1.25rem; }
 .summary h2 { font-size: 1.5rem; margin: 0; }
+.up-next { align-self: stretch; }
+.up-next .stat strong { font-size: 2.75rem; }
+.up-next h2 { margin: 1rem 0 .65rem; }
+.up-next ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.up-next li { display: flex; align-items: center; gap: .75rem; padding: .55rem .75rem; border-radius: 8px; background: white; color: var(--ink); border-left: 6px solid var(--ticket); }
+.up-next li b { min-width: 3.25rem; font-size: 1.15rem; }
 
 /* Ticket */
 .ticket { background: var(--surface); border-radius: 18px; overflow: hidden; text-align: center; border: 1px solid var(--line); box-shadow: 0 24px 50px -32px #0a423dcc; }

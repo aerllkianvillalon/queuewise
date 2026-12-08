@@ -4,9 +4,11 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import useLoad from '../../api/useLoad.js';
 import DataTable from '../../components/DataTable.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
+import Loading from '../../components/Loading.jsx';
 import ChoiceGroup from '../../components/ChoiceGroup.jsx';
 import Icon from '../../components/Icon.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
+import Stat from '../../components/Stat.jsx';
 import Ticket from '../../components/Ticket.jsx';
 import Message from '../../components/Message.jsx';
 import { formatClass, formatTime } from '../../format.js';
@@ -62,9 +64,11 @@ export default function StaffDashboard() {
         onChange={(id) => { setCounterId(id); setActionError(''); }} />
       <Message text={options.error || queue.error || actionError} />
 
+      {!counterId && <p className="panel empty muted">Choose a counter to see today's line.</p>}
+      {counterId && !queue.data && !queue.error && <Loading />}
       {counterId && queue.data && (
         <>
-          <div>
+          <div className="split">
             {current ? (
               <Ticket code={current.code} title="Now serving"
                 subtitle={`${current.student_name} (${formatClass(current)}), ${current.service_name}`}>
@@ -83,6 +87,17 @@ export default function StaffDashboard() {
                 </button>
               </div>
             )}
+            <aside className="board up-next">
+              <Stat label="Waiting now" value={waiting.length} />
+              <h2>Up next</h2>
+              {waiting.length ? (
+                <ol>
+                  {waiting.slice(0, 4).map((row) => (
+                    <li key={row.id}><b>{row.code}</b><span>{row.student_name}</span></li>
+                  ))}
+                </ol>
+              ) : <p className="soft">No one is waiting.</p>}
+            </aside>
           </div>
           <section className="card-table">
             <div className="toolbar"><h2>Today's line</h2></div>
