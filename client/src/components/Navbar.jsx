@@ -12,6 +12,7 @@ const links = {
     ['/admin/services', 'Services', 'tag'],
     ['/admin/staff', 'Staff', 'people'],
     ['/history', 'History', 'list'],
+    ['/admin/reports', 'Reports', 'chart'],
   ],
 };
 
