@@ -179,6 +179,8 @@ dialog::backdrop { background: #0a423d99; }
 .dot { width: 1.35rem; height: 1.35rem; flex: 0 1 1.35rem; border-radius: 50%; background: #9db9b4; }
 .dot.you { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; background: var(--ticket); font-size: .85rem; font-weight: 800; box-shadow: 0 0 0 4px #ffc94a55; }
 
+.chart { height: 300px; position: relative; }
+
 /* Login */
 body:has(.login) main { padding: 0; }
 .login { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; background: white; }
@@ -254,6 +256,11 @@ body:has(.login) main { padding: 0; }
 .your-turn .ticket { border: 3px solid var(--primary); animation: attention 1.4s ease-in-out infinite; }
 .your-turn .turn { padding: .85rem; border-radius: 8px; background: var(--primary-dark); color: white; font-size: 1.35rem; }
 @keyframes attention { 50% { box-shadow: 0 0 0 10px #ffc94a99; } }
+
+/* Report period */
+.range-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.range-bar .filters { margin-top: 1rem; }
+.range-bar .filters .field { flex: 0 1 220px; }
 
 /* Dates and times stay on one line */
 @media (min-width: 641px) {
