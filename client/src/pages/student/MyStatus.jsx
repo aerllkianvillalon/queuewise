@@ -44,6 +44,8 @@ export default function MyStatus() {
               <div className="ticket-stats">
                 <Stat label="Position in line" value={entry.position} />
                 <Stat label="People ahead" value={entry.peopleAhead} />
+                <Stat label="Estimated wait" value={entry.estimatedMinutes === null
+                  ? 'No history yet' : `${entry.estimatedMinutes} min`} />
               </div>
             </>
           )}
