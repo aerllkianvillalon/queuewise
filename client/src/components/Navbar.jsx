@@ -6,12 +6,12 @@ import Icon from './Icon.jsx';
 
 const links = {
   student: [['/take', 'Take a number', 'ticket'], ['/status', 'My status', 'clock']],
-  staff: [['/staff', 'Dashboard', 'window'] ],
+  staff: [['/staff', 'Dashboard', 'window'], ['/history', 'History', 'list']],
   admin: [
     ['/admin/counters', 'Counters', 'window'],
     ['/admin/services', 'Services', 'tag'],
     ['/admin/staff', 'Staff', 'people'],
-    
+    ['/history', 'History', 'list'],
   ],
 };
 

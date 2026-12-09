@@ -10,6 +10,7 @@ import StaffDashboard from './pages/staff/StaffDashboard.jsx';
 import Counters from './pages/admin/Counters.jsx';
 import ServiceTypes from './pages/admin/ServiceTypes.jsx';
 import StaffAccounts from './pages/admin/StaffAccounts.jsx';
+import History from './pages/admin/History.jsx';
 
 const pages = [
   { path: '/take', roles: ['student'], element: <TakeNumber /> },
@@ -18,6 +19,7 @@ const pages = [
   { path: '/admin/counters', roles: ['admin'], element: <Counters /> },
   { path: '/admin/services', roles: ['admin'], element: <ServiceTypes /> },
   { path: '/admin/staff', roles: ['admin'], element: <StaffAccounts /> },
+  { path: '/history', roles: ['staff', 'admin'], element: <History /> },
 ];
 
 export default function App() {
