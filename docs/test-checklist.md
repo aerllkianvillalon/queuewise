@@ -1,0 +1,39 @@
+# Test checklist
+- [ ] schema.sql and seed.sql run with no errors
+- [ ] /api/health shows the database is connected
+- [ ] Login works for each role; a wrong password shows an error
+- [ ] A student cannot open staff or admin pages
+- [ ] student1 takes a number; position and estimate appear
+- [ ] A second active number for the same student is rejected
+- [ ] Two students at one counter get different, increasing numbers
+- [ ] Staff: call next, then mark served; call next, then skip
+- [ ] Call next with nobody waiting is not possible
+- [ ] The student status page updates within 5 seconds
+- [ ] Admin: add, edit, delete a counter, service type and staff account
+- [ ] Deleting a counter that is in use shows a clear message
+- [ ] History filters work by counter, date and status, alone and together
+- [ ] Both charts show data
+- [ ] Stopping the API shows a readable error in the app
+- [ ] Computer: the hamburger button shrinks and expands the sidebar, and the choice stays after a refresh
+- [ ] Phone: the bottom menu opens every page and does not cover the last button
+- [ ] Skip asks for confirmation; Cancel changes nothing
+- [ ] Edit moves to the form, also on a phone
+- [ ] A student with an active number sees a link to My status on Take a number
+- [ ] Show password works on the login page
+- [ ] Register a new student: it logs in and can take a number
+- [ ] Register with a taken username, a short password or an empty course or section: a clear message or field warning appears
+- [ ] Cancel a waiting number: it leaves the staff list, shows as cancelled in history, and a new number can be taken
+- [ ] A number that is being served cannot be cancelled
+- [ ] Now serving changes after staff call next
+- [ ] Staff queue and history show course and section
+- [ ] Reports: All time, Today, Last 7 days and chosen dates give matching results; a start after the end is rejected
+- [ ] CSV download opens in Excel, follows the filters, and shows names with ñ correctly
+- [ ] A password that starts or ends with a space works for registering and logging in
+- [ ] Deleting a staff member who has served students explains to set Status to Blocked
+- [ ] A staff username with spaces or fewer than 3 characters is rejected
+- [ ] The server does not start while JWT_SECRET is still the example text
+- [ ] A second account with the same student number is rejected
+- [ ] Skipped student sees a message on My status
+- [ ] staff1 sees only the Registrar; staff2 sees all counters
+- [ ] Block a staff account: it cannot log in
+- [ ] Rename a counter: old history keeps the old name
