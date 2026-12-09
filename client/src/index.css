@@ -150,6 +150,8 @@ dialog::backdrop { background: #0a423d99; }
 .board .stat strong { color: var(--ticket); }
 .summary { position: sticky; top: 1.25rem; }
 .summary h2 { font-size: 1.5rem; margin: 0; }
+.summary-stats { display: grid; gap: 1rem; margin: 1.25rem 0; padding: 1.25rem 0; border-block: 2px dashed #ffffff40; }
+.summary-stats strong { font-size: 2.5rem; }
 .up-next { align-self: stretch; }
 .up-next .stat strong { font-size: 2.75rem; }
 .up-next h2 { margin: 1rem 0 .65rem; }
