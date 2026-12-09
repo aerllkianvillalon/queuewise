@@ -1,0 +1,95 @@
+import { useState } from 'react';
+import { api } from '../../api/api.js';
+import useLoad from '../../api/useLoad.js';
+import { downloadCsv, toCsv } from '../../csv.js';
+import Icon from '../../components/Icon.jsx';
+import DataTable from '../../components/DataTable.jsx';
+import Loading from '../../components/Loading.jsx';
+import FormField from '../../components/FormField.jsx';
+import Message from '../../components/Message.jsx';
+import PageHeader from '../../components/PageHeader.jsx';
+import { dateInManila, formatClass, formatDate, formatTime } from '../../format.js';
+import StatusBadge from '../../components/StatusBadge.jsx';
+
+const statuses = ['waiting', 'serving', 'served', 'skipped', 'cancelled'];
+const timeOrBlank = (text) => (text ? formatTime(text) : '');
+
+const csvColumns = [
+  ['Date', (r) => r.queue_date],
+  ['Number', (r) => r.code],
+  ['Counter', (r) => r.counter_name],
+  ['Service', (r) => r.service_name],
+  ['Student', (r) => r.student_name],
+  ['Student number', (r) => r.student_number],
+  ['Course', (r) => r.course],
+  ['Section', (r) => r.section],
+  ['Status', (r) => r.status],
+  ['Taken at', (r) => timeOrBlank(r.created_at)],
+  ['Called at', (r) => timeOrBlank(r.called_at)],
+  ['Served at', (r) => timeOrBlank(r.served_at)],
+];
+
+const columns = [
+  { key: 'queue_date', label: 'Date', render: (r) => formatDate(r.queue_date) },
+  { key: 'code', label: 'Number', render: (r) => <b>{r.code}</b> },
+  { key: 'counter_name', label: 'Counter' },
+  { key: 'service_name', label: 'Service' },
+  { key: 'student_name', label: 'Student' },
+  { key: 'course', label: 'Course and section', render: formatClass },
+  { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+  { key: 'created_at', label: 'Taken at', render: (r) => formatTime(r.created_at) },
+];
+
+export default function History() {
+  const [filters, setFilters] = useState({ counterId: '', date: '', status: '' });
+  const options = useLoad('/options');
+  const { data, error } = useLoad(`/history?${new URLSearchParams(filters)}`);
+  const change = (name) => (e) => setFilters({ ...filters, [name]: e.target.value });
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+
+  // Downloads every record that matches the filters, not only the 200 on screen.
+  async function exportCsv() {
+    setExporting(true);
+    setExportError('');
+    try {
+      const rows = await api(`/history/export?${new URLSearchParams(filters)}`);
+      downloadCsv(`queue-history-${dateInManila()}.csv`, toCsv(csvColumns, rows));
+    } catch (err) {
+      setExportError(err.message);
+    }
+    setExporting(false);
+  }
+
+  return (
+    <>
+      <PageHeader title="Queue history">Find past and current queue records.</PageHeader>
+      <div className="panel filters">
+        <FormField label="Counter" placeholder="All" value={filters.counterId}
+          options={(options.data?.counters || []).map((c) => ({ value: c.id, label: c.name }))}
+          onChange={change('counterId')} />
+        <FormField label="Date" type="date" value={filters.date} onChange={change('date')} />
+        <FormField label="Status" placeholder="All" value={filters.status}
+          options={statuses.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))} onChange={change('status')} />
+        <button className="secondary" disabled={!Object.values(filters).some(Boolean)}
+          onClick={() => setFilters({ counterId: '', date: '', status: '' })}>
+          Clear filters
+        </button>
+      </div>
+      <Message text={error || options.error || exportError} />
+      <section className="card-table">
+        <div className="toolbar">
+          <h2>Records</h2>
+          {data && <span className="muted">{data.length} shown (newest 200 at most)</span>}
+          <button className="small" disabled={exporting || !data?.length} onClick={exportCsv}>
+            <Icon name="download" />{exporting ? 'Preparing…' : 'Download CSV'}
+          </button>
+        </div>
+        {data ? (
+          <DataTable columns={columns} rows={data}
+            emptyText="No records match these filters. Try another date, counter or status." />
+        ) : !error && <Loading />}
+      </section>
+    </>
+  );
+}
