@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { api } from '../../api/api.js';
 import useLoad from '../../api/useLoad.js';
+import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import Loading from '../../components/Loading.jsx';
 import Message from '../../components/Message.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
@@ -9,7 +12,25 @@ import StatusBadge from '../../components/StatusBadge.jsx';
 import Ticket from '../../components/Ticket.jsx';
 
 export default function MyStatus() {
-  const { data, error } = useLoad('/queue/mine', 5000);
+  const { data, error, reload } = useLoad('/queue/mine', 5000);
+  const [confirming, setConfirming] = useState(false);
+  const [cancelError, setCancelError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function cancelNumber() {
+    setConfirming(false);
+    setBusy(true);
+    setCancelError('');
+    try {
+      const result = await api('/queue/mine/cancel', { method: 'PATCH' });
+      setNotice(result.message);
+    } catch (err) {
+      setCancelError(err.message);
+    }
+    await reload();
+    setBusy(false);
+  }
 
   if (!data) return error ? <Message text={error} /> : <Loading />;
   const { entry } = data;
@@ -18,6 +39,16 @@ export default function MyStatus() {
     return (
       <div className="panel empty narrow">
         <h1>No active number</h1>
+        <Message text={notice} type="success" />
+        {data.last?.status === 'skipped' && (
+          <p className="message error" role="alert">
+            Your number {data.last.code} at {data.last.counter_name} was skipped.
+            Ask at the counter, or take a new number.
+          </p>
+        )}
+        {data.last?.status === 'served' && (
+          <p>Your number {data.last.code} at {data.last.counter_name} was served.</p>
+        )}
         <p>Take a number to join a line.</p>
         <Link className="button" to="/take">Take a number</Link>
       </div>
@@ -29,7 +60,7 @@ export default function MyStatus() {
   return (
     <div className="narrow">
       <PageHeader title="My status">This page updates every 5 seconds.</PageHeader>
-      <Message text={error} />
+      <Message text={error || cancelError} />
       <div className={serving ? 'your-turn' : undefined}>
         <Ticket code={entry.code} title={entry.counter_name} subtitle={entry.service_name}>
           <StatusBadge status={entry.status} />
@@ -51,6 +82,17 @@ export default function MyStatus() {
           )}
         </Ticket>
       </div>
+      {!serving && (
+        <div className="cancel-row">
+          <button className="danger-text" disabled={busy} onClick={() => setConfirming(true)}>
+            Cancel my number
+          </button>
+        </div>
+      )}
+      <ConfirmDialog open={confirming && !serving} title={`Cancel ${entry.code}?`}
+        message="You will lose your place in line. This cannot be undone."
+        cancelLabel="Keep my number" confirmLabel="Cancel number"
+        onCancel={() => setConfirming(false)} onConfirm={cancelNumber} />
     </div>
   );
 }
