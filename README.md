@@ -1,8 +1,7 @@
 # QueueWise (Campus Service Queue Manager)
 
-Students take a queue number and see their position. Staff call and serve.
+Students take a queue number and see their position and estimated wait. Staff call and serve.
 Admins manage counters, service types and staff, and view reports.
-This project is still being built.
 
 ## Members
 - Aerll Kian Villalon (leader), @aerllkianvillalon
@@ -11,12 +10,60 @@ This project is still being built.
 - Gerald Cañonera, @Jeraldoxz
 - Elle Jude Avellana, @ellielylyly
 
-## Planned stack
-React (Vite), Node and Express, MySQL.
+## Requirements
+Node.js 22 (LTS) and MySQL 8.
 
 ## Setup
-Requires Node.js 22 (LTS) and MySQL 8.
-1. In MySQL Workbench run `database/schema.sql` (this **deletes and recreates** the `queuewise`
-   database), then `database/seed.sql`.
-2. Copy each `.env.example` to `.env` and fill in your own values.
-3. Run `npm install` and `npm run dev` in `server`, then in `client`.
+1. Database (this **deletes and recreates** the `queuewise` database).
+   In MySQL Workbench, open and run `database/schema.sql`, then `database/seed.sql`.
+2. API:
+   - Copy `server/.env.example` to `server/.env`. Set your MySQL password and a random `JWT_SECRET` of 32 or more characters
+     (the server will not start without one). To make one:
+     `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+   - `cd server`, `npm install`, `npm run dev`
+   - Check http://localhost:4000/api/health
+3. Client, in a second terminal:
+   - Copy `client/.env.example` to `client/.env`.
+   - `cd client`, `npm install`, `npm run dev`
+   - Open http://localhost:5173
+
+## Accounts
+Students register on the login page (full name, student number, course, section, username, password).
+Each student number can have only one account. The app cannot check numbers against school records,
+so staff compare the number with the school ID at the counter.
+Staff accounts are made by the admin, who can assign each one to a counter or to all counters.
+
+## More features
+- Students can cancel a waiting number, see the number being served and see if their number was skipped.
+  A login lasts up to 8 hours.
+- Admins can block or unblock staff accounts (Staff, Status).
+- Staff and history views show the student's current name, course, section and student number.
+- Past records keep the ticket code, counter name and service name used at that time.
+- Reports can be filtered by date. History can be downloaded as a CSV file.
+
+## Test accounts (sample data only)
+Password for all: `password123`. Users: `admin`, `staff1`, `staff2`, `student1` to `student5`.
+These are public, so use them only on your own computer.
+`staff1` is assigned to the Registrar. `staff2` can serve all counters.
+
+## Sample data
+All names and the 14 days of past queue records in `seed.sql` are made up. Until real records
+replace them, the wait estimates, charts and history are based on this sample data.
+
+## Wait-time estimate
+Average service time of the counter's served entries (SQL AVG with GROUP BY) x people ahead,
+including the student being served. Entries that took over 60 minutes are left out, because that
+usually means Mark served was forgotten. It is a rough estimate. With no history, the app says so.
+
+## Notes
+- Queue numbers restart daily. Unfinished entries from earlier days are marked skipped.
+- Times use UTC+8.
+
+## Known limits
+- Student numbers are not checked against school records, so someone could use a made-up
+  or another person's number.
+- There are no password changes or resets in the app. A forgotten password, a wrong student
+  number or a blocked student must be fixed in the database.
+- Logins have no try limit, so this app is meant for your own computer, not the public internet.
+- A forgotten Mark served within 60 minutes can still make the estimate longer.
+- All staff can view the history of every counter.
