@@ -122,6 +122,7 @@ tbody tr:hover { background: var(--soft); }
 .badge.skipped { background: #fbe0dd; color: #8c231c; }
 .badge.off { background: #e4eae9; color: #41555a; }
 .message { margin: .75rem 0 0; padding: .65rem .85rem; border-radius: 8px; }
+.message.error { background: #fbe9e7; color: #8c231c; }
 .message.success { background: #d8f2df; color: #17602e; }
 .card-table > .message { margin: .75rem 1.1rem; }
 
@@ -256,6 +257,7 @@ body:has(.login) main { padding: 0; }
 .your-turn .ticket { border: 3px solid var(--primary); animation: attention 1.4s ease-in-out infinite; }
 .your-turn .turn { padding: .85rem; border-radius: 8px; background: var(--primary-dark); color: white; font-size: 1.35rem; }
 @keyframes attention { 50% { box-shadow: 0 0 0 10px #ffc94a99; } }
+.cancel-row { text-align: center; margin-top: 1rem; }
 
 /* Report period */
 .range-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
