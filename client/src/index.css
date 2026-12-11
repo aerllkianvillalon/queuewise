@@ -307,3 +307,26 @@ body:has(.login) main { padding: 0; }
   .sidebar nav { gap: 0; padding-inline: .1rem; }
   .sidebar nav a { padding-inline: 0; font-size: .62rem; }
 }
+
+/* Form hints */
+.field .hint { display: block; margin-top: .3rem; color: var(--muted); font-size: .85rem; font-weight: 400; }
+.hint-line { margin: 1rem 0 0; color: var(--muted); font-size: .85rem; text-align: center; }
+.field input:focus, .field select:focus { outline: 3px solid #ffc94a88; outline-offset: 0; border-color: var(--primary); }
+.login-form h1 { margin-bottom: .25rem; }
+
+/* Register steps and password eye */
+.stepper { display: flex; gap: .5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.stepper li { flex: 1; display: flex; align-items: center; gap: .45rem; padding-top: .6rem; border-top: 3px solid var(--line); color: var(--muted); font-size: .85rem; font-weight: 600; }
+.stepper li span { display: grid; place-items: center; flex: none; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--line); color: var(--ink); font-size: .75rem; font-weight: 800; }
+.stepper li.current { border-color: var(--primary); color: var(--ink); }
+.stepper li.current span { background: var(--ticket); }
+.stepper li.done { border-color: var(--primary); }
+.stepper li.done span { background: var(--primary); color: white; }
+.step-buttons { display: flex; gap: .75rem; margin-top: .75rem; }
+.step-buttons button { flex: 1; padding: .85rem; }
+.password-box { position: relative; display: block; }
+.password-box input { padding-right: 3rem; }
+.password-box .eye { position: absolute; right: .25rem; top: 50%; translate: 0 -50%; margin-top: .175rem; padding: .4rem; background: transparent; color: var(--muted); border-radius: 6px; }
+.password-box .eye:hover { background: var(--bg); color: var(--ink); }
+.password-box .eye .icon { width: 1.3rem; height: 1.3rem; }
+@media (max-width: 420px) { .stepper li { font-size: 0; gap: 0; } .stepper li span { font-size: .75rem; } }
