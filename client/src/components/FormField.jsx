@@ -1,5 +1,6 @@
 // A labeled input. Pass options to get a dropdown instead.
-export default function FormField({ label, options, placeholder, ...props }) {
+// "hint" adds a small helper line under the input.
+export default function FormField({ label, options, placeholder, hint, ...props }) {
   return (
     <label className="field">
       {label}
@@ -11,8 +12,9 @@ export default function FormField({ label, options, placeholder, ...props }) {
           ))}
         </select>
       ) : (
-        <input {...props} />
+        <input placeholder={placeholder} {...props} />
       )}
+      {hint && <small className="hint">{hint}</small>}
     </label>
   );
 }

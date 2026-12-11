@@ -39,7 +39,6 @@ export default function Login() {
           autoComplete="current-password" onChange={(e) => setPassword(e.target.value)} />
         <button className="wide" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
         <Message text={error} />
-        <p className="hint-line">Staff and admin accounts are created by an administrator.</p>
         <p className="divider">New student?</p>
         <Link className="button outline wide" to="/register">Register</Link>
       </form>
