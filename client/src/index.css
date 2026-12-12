@@ -133,6 +133,7 @@ tbody tr:hover { background: var(--soft); }
 .message { margin: .75rem 0 0; padding: .65rem .85rem; border-radius: 8px; display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
 .message.error { background: #fbe9e7; color: #8c231c; }
 .message.success { background: #d8f2df; color: #17602e; }
+.message.info { background: #fff1c7; color: #7a5500; }
 .card-table > .message { margin: .75rem 1.1rem; }
 
 dialog { width: min(400px, calc(100vw - 2rem)); padding: 1.5rem; border: 0; border-radius: 14px; border-top: 6px solid var(--ticket); color: var(--ink); box-shadow: 0 30px 70px -20px #0008; }
@@ -684,7 +685,7 @@ button.message-close { flex: none; display: inline-grid; place-items: center; wi
 button.message-close:hover { background: #00000014; color: inherit; opacity: 1; }
 button.message-close .icon { width: 1rem; height: 1rem; }
 
-.served-alert { margin: 0 0 1rem; }
+.status-alert { margin: 0 0 1rem; }
 
 /* Staff counters: pick one or more */
 .counter-checks .st-select { margin-top: .1rem; }

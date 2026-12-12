@@ -17,20 +17,26 @@ function pageList(page, pages) {
 
 // columns: [{ key, label, render? }]
 // pageSize: rows per page. 0 shows everything. The page buttons only appear when there is more than one page.
+// Long lists can be paged by the server: pass total (all matching records), page and onPage, and
+// rows is then only the current page.
 // On phones, CSS turns each row into a card and uses data-label as the heading.
-export default function DataTable({ columns, rows, emptyText = 'No records found.', pageSize = 0 }) {
-  const [page, setPage] = useState(1);
-  const pages = pageSize ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
+export default function DataTable({ columns, rows, emptyText = 'No records found.', pageSize = 0, total, page: serverPage, onPage }) {
+  const [localPage, setLocalPage] = useState(1);
+  const byServer = total !== undefined;
+  const count = byServer ? total : rows.length;
+  const page = byServer ? serverPage : localPage;
+  const setPage = byServer ? onPage : setLocalPage;
+  const pages = pageSize ? Math.max(1, Math.ceil(count / pageSize)) : 1;
 
   // Go back to page 1 when the list changes (new search, filter or tab).
   const firstId = rows[0]?.id;
-  useEffect(() => { setPage(1); }, [rows.length, firstId]);
+  useEffect(() => { setLocalPage(1); }, [rows.length, firstId]);
 
   if (!rows.length) return <p className="no-rows">{emptyText}</p>;
 
   const current = Math.min(page, pages);
   const start = pageSize ? (current - 1) * pageSize : 0;
-  const visible = pageSize ? rows.slice(start, start + pageSize) : rows;
+  const visible = pageSize && !byServer ? rows.slice(start, start + pageSize) : rows;
 
   return (
     <>
@@ -52,7 +58,7 @@ export default function DataTable({ columns, rows, emptyText = 'No records found
       </div>
       {pages > 1 && (
         <nav className="pager" aria-label="Pages">
-          <span className="pager-info">Showing {start + 1}–{start + visible.length} of {rows.length}</span>
+          <span className="pager-info">Showing {start + 1}–{start + visible.length} of {count}</span>
           <div className="pager-buttons">
             <button type="button" className="pager-btn prev" disabled={current === 1}
               onClick={() => setPage(current - 1)} aria-label="Previous page"><Icon name="chevron" /></button>
