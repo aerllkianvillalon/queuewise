@@ -9,8 +9,11 @@ router.use(requireAuth, requireRole('staff', 'admin'));
 
 const statuses = ['waiting', 'serving', 'served', 'skipped', 'cancelled'];
 
-// Runs the history query with the chosen filters. limit is set by our code only.
-async function findHistory({ counterId, date, status }, limit) {
+// The table shows this many records per page. The client page size must match.
+const PAGE_SIZE = 10;
+
+// Runs the history query with the chosen filters. paging is { page }, or left out for every record.
+async function findHistory({ counterId, date, status }, paging) {
   const where = [];
   const values = [];
 
@@ -31,6 +34,17 @@ async function findHistory({ counterId, date, status }, limit) {
   // So that numbers from earlier days are not listed as still waiting.
   await closeOldEntries(pool);
 
+  const filter = where.length ? `WHERE ${where.join(' AND ')}` : '';
+  if (!paging) return { rows: await selectRows(filter, values) };
+
+  const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total FROM queue_entries q ${filter}`, values);
+  // A page past the end (records were deleted meanwhile) falls back to the last page.
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(paging.page, pages);
+  return { rows: await selectRows(filter, values, [PAGE_SIZE, (page - 1) * PAGE_SIZE]), total, page };
+}
+
+async function selectRows(filter, values, paging) {
   const [rows] = await pool.query(
     `SELECT q.id, q.queue_date, q.ticket_code AS code,
             q.counter_name, q.service_name, u.full_name AS student_name,
@@ -38,22 +52,22 @@ async function findHistory({ counterId, date, status }, limit) {
             q.created_at, q.called_at, q.served_at
        FROM queue_entries q
        JOIN users u ON u.id = q.student_id
-      ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+      ${filter}
       ORDER BY q.created_at DESC, q.id DESC
-      ${limit ? `LIMIT ${limit}` : ''}`,
-    values
+      ${paging ? 'LIMIT ? OFFSET ?' : ''}`,
+    paging ? [...values, ...paging] : values
   );
   return rows;
 }
 
-// The table on screen: newest 200.
+// The table on screen: one page of 10, newest first, with the total for the page numbers.
 router.get('/', async (req, res) => {
-  res.json(await findHistory(req.query, 200));
+  res.json(await findHistory(req.query, { page: Math.max(1, parseInt(req.query.page, 10) || 1) }));
 });
 
 // The CSV download: every matching record.
 router.get('/export', async (req, res) => {
-  res.json(await findHistory(req.query));
+  res.json((await findHistory(req.query)).rows);
 });
 
 export default router;

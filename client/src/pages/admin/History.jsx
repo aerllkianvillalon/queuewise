@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { api } from '../../api/api.js';
 import useLoad from '../../api/useLoad.js';
 import { downloadCsv, toCsv } from '../../csv.js';
@@ -43,13 +43,19 @@ const columns = [
 
 export default function History() {
   const [filters, setFilters] = useState(noFilters);
+  const [page, setPage] = useState(1);
   const options = useLoad('/options');
-  const { data, error } = useLoad(`/history?${new URLSearchParams(filters)}`);
-  const change = (name) => (e) => setFilters({ ...filters, [name]: e.target.value });
+  const { data: loaded, error } = useLoad(`/history?${new URLSearchParams({ ...filters, page })}`);
+  // Keep showing the old rows while the next page loads, so the table does not flash.
+  const previous = useRef(null);
+  if (loaded) previous.current = loaded;
+  const data = loaded || previous.current;
+  const changeFilters = (next) => { setFilters(next); setPage(1); };
+  const change = (name) => (e) => changeFilters({ ...filters, [name]: e.target.value });
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState('');
 
-  // Downloads every record that matches the filters, not only the 200 on screen.
+  // Downloads every record that matches the filters, not only the page on screen.
   async function exportCsv() {
     setExporting(true);
     setExportError('');
@@ -76,7 +82,7 @@ export default function History() {
             options={statuses.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))}
             onChange={change('status')} />
           <button className="secondary" disabled={!Object.values(filters).some(Boolean)}
-            onClick={() => setFilters(noFilters)}>
+            onClick={() => changeFilters(noFilters)}>
             Clear filters
           </button>
         </div>
@@ -86,14 +92,15 @@ export default function History() {
         <div className="toolbar">
           <div className="toolbar-title">
             <h2>Records</h2>
-            {data && <span className="count-pill" title="The newest 200 records at most">{data.length} shown</span>}
+            {data && <span className="count-pill">{data.total} {data.total === 1 ? 'record' : 'records'}</span>}
           </div>
-          <button className="small" disabled={exporting || !data?.length} onClick={exportCsv}>
+          <button className="small" disabled={exporting || !data?.total} onClick={exportCsv}>
             <Icon name="download" />{exporting ? 'Preparing…' : 'Download CSV'}
           </button>
         </div>
         {data ? (
-          <DataTable columns={columns} rows={data} pageSize={10}
+          <DataTable columns={columns} rows={data.rows} pageSize={10}
+            total={data.total} page={data.page} onPage={setPage}
             emptyText="No records match these filters. Try another date, counter or status." />
         ) : !error && <Loading />}
       </section>

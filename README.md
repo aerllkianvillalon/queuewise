@@ -37,7 +37,7 @@ so staff compare the number with the school ID at the counter.
 Admins can also add, edit, block and delete student and staff accounts (User accounts), and set a new
 password for anyone who forgot theirs.
 Deleting a student who has queue records also deletes those records, after a warning. Deleting a staff
-account keeps the records, because they belong to the students. Each staff account can be assigned to one counter, several counters, or all counters (stored in the `staff_counters` table; no rows means all). A student gets a "You have been served" alert on any page when their number is done, and every notice in the app has a close button.
+account keeps the records, because they belong to the students. Each staff account can be assigned to one counter, several counters, or all counters (stored in the `staff_counters` table; no rows means all). A student gets an "It's your turn" alert on Take a number when their number is called, and a "was served" alert on any page when it is done, and every notice in the app has a close button.
 
 ## More features
 - Students can cancel a waiting number, see the number being served and see if their number was skipped.
@@ -45,7 +45,7 @@ account keeps the records, because they belong to the students. Each staff accou
 - Admins can block or unblock student and staff accounts (User accounts, Status).
 - Staff and history views show the student's current name, course, section and student number.
 - Past records keep the ticket code, counter name and service name used at that time.
-- Reports can be filtered by date and by counter. History can be downloaded as a CSV file.
+- Reports can be filtered by date and by counter. History is paged by the server (10 records a page, however many exist) and can be downloaded as a CSV file with every matching record.
 
 ## If the page says "Cannot reach the server"
 The API is not running or cannot start. In `server`, run `npm run dev` and read the last lines it prints.

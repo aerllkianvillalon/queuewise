@@ -10,6 +10,7 @@ router.use(requireAuth, requireRole('admin'));
 
 // Adds list, create, update and delete routes for one table.
 // Table and column names come only from this file. User values use ? placeholders.
+// inUseMessage(id) explains why a record cannot be deleted while other records use it.
 function addCrud(path, { table, select, where = '1 = 1', read, fixed = {}, inUseMessage }) {
   router.get(path, async (req, res) => {
     const [rows] = await pool.query(`SELECT ${select} FROM ${table} WHERE ${where} ORDER BY id`);
@@ -33,15 +34,13 @@ function addCrud(path, { table, select, where = '1 = 1', read, fixed = {}, inUse
   });
 
   router.delete(`${path}/:id`, async (req, res) => {
+    const id = toId(req.params.id);
     let result;
     try {
-      [result] = await pool.query(
-        `DELETE FROM ${table} WHERE id = ? AND ${where}`,
-        [toId(req.params.id)]
-      );
+      [result] = await pool.query(`DELETE FROM ${table} WHERE id = ? AND ${where}`, [id]);
     } catch (error) {
       if (inUseMessage && error.code === 'ER_ROW_IS_REFERENCED_2') {
-        throw new HttpError(409, inUseMessage);
+        throw new HttpError(409, await inUseMessage(id));
       }
       throw error;
     }
@@ -49,6 +48,8 @@ function addCrud(path, { table, select, where = '1 = 1', read, fixed = {}, inUse
     res.json({ message: 'Deleted.' });
   });
 }
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 const toFlag = (value) => (String(value) === '0' || value === false ? 0 : 1);
 
@@ -60,6 +61,15 @@ addCrud('/counters', {
     if (!/^[A-Z]$/.test(prefix)) throw new HttpError(400, 'Prefix must be one letter.');
     return { name: toText(body.name, 'Name', 50), prefix, is_active: toFlag(body.is_active) };
   },
+  // A counter is held by its services and by the staff assigned to it.
+  inUseMessage: async (id) => {
+    const [[{ services }]] = await pool.query('SELECT COUNT(*) AS services FROM service_types WHERE counter_id = ?', [id]);
+    const [[{ staff }]] = await pool.query('SELECT COUNT(*) AS staff FROM staff_counters WHERE counter_id = ?', [id]);
+    const parts = [];
+    if (services) parts.push(plural(services, 'service'));
+    if (staff) parts.push(`${plural(staff, 'staff account')} assigned`);
+    return `This counter still has ${parts.join(' and ') || 'records'} using it. Delete or reassign them first, or set the counter to Inactive.`;
+  },
 });
 
 addCrud('/service-types', {
@@ -70,6 +80,8 @@ addCrud('/service-types', {
     name: toText(body.name, 'Name', 80),
     is_active: toFlag(body.is_active),
   }),
+  // A service is held by the queue records taken for it.
+  inUseMessage: () => 'This service has queue history, so it cannot be deleted. Set it to Inactive to stop new numbers instead.',
 });
 
 // User accounts: students and staff. Admin accounts are not listed here.

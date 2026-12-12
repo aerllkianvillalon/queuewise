@@ -120,7 +120,7 @@ export default function Reports() {
         <div className="report-row">
           <Picker title="Choose a counter"
             subtitle={`${counters.length} available`}
-            items={[{ id: 'all', name: 'All counters' }, ...counters.map((c) => ({ id: c.id, name: c.name, badge: c.prefix }))]}
+            items={[{ id: 'all', name: 'All counters' }, ...counters.map((c) => ({ id: c.id, name: c.is_active ? c.name : `${c.name} (inactive)`, badge: c.prefix }))]}
             value={counterId || 'all'}
             onChange={(v) => setCounterId(v === 'all' ? '' : v)} />
         </div>

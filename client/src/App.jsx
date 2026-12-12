@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import ServedAlert from './components/ServedAlert.jsx';
+import StatusAlert from './components/StatusAlert.jsx';
 import Footer from './components/Footer.jsx';
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -40,8 +40,8 @@ export default function App() {
       <Navbar />
       <div className={user ? 'content' : undefined}>
         <main>
-          {/* On Take a number the alert sits under the greeting instead. */}
-          {user?.role === 'student' && location.pathname !== '/take' && <ServedAlert />}
+          {/* On Take a number the alert sits under the greeting instead, and it is the only page that shows "your turn" (My status has its own card). */}
+          {user?.role === 'student' && location.pathname !== '/take' && <StatusAlert hideCalled />}
           <Routes>
             <Route path="/login" element={user ? <Navigate to={homeFor(user.role)} replace /> : <Login />} />
             <Route path="/register" element={user ? <Navigate to={homeFor(user.role)} replace /> : <Register />} />
