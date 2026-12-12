@@ -42,6 +42,11 @@ password for anyone who forgot theirs. Each staff account can be assigned to a c
 - Past records keep the ticket code, counter name and service name used at that time.
 - Reports can be filtered by date. History can be downloaded as a CSV file.
 
+## If the page says "Cannot reach the server"
+The API is not running or cannot start. In `server`, run `npm run dev` and read the last lines it prints.
+Usual causes: MySQL is not running, `server/.env` is missing or has the wrong password, or `JWT_SECRET`
+is not set. Then open http://localhost:4000/api/health. It should say `"status":"ok"`.
+
 ## Test accounts (sample data only)
 Password for all: `password123`. Users: `admin`, `staff1`, `staff2`, `student1` to `student5`.
 These are public, so use them only on your own computer.
@@ -63,8 +68,9 @@ usually means Mark served was forgotten. It is a rough estimate. With no history
 ## Known limits
 - Student numbers are not checked against school records, so someone could use a made-up
   or another person's number.
-- There are no password changes or resets in the app. A forgotten password, a wrong student
-  number or a blocked student must be fixed in the database.
+- Users cannot change their own password. A forgotten password, a wrong student number or a
+  blocked account is fixed by an admin in User accounts. Admin accounts are not listed there and can
+  only be changed in the database.
 - Logins have no try limit, so this app is meant for your own computer, not the public internet.
 - A forgotten Mark served within 60 minutes can still make the estimate longer.
 - All staff can view the history of every counter.
