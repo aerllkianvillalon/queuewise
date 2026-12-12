@@ -182,7 +182,7 @@ export default function CrudPage({
           <Message text={error || deleteError} />
           <Message text={notice} type="success" />
           {data
-            ? <DataTable columns={[...columns, actions]} rows={shown}
+            ? <DataTable columns={[...columns, actions]} rows={shown} pageSize={10}
                 emptyText={search ? 'Nothing matches your search.' : 'Nothing here yet. Add one using the form.'} />
             : !error && <Loading />}
         </section>

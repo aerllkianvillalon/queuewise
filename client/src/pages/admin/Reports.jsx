@@ -6,6 +6,7 @@ import { dateInManila, formatDate, formatHour } from '../../format.js';
 import Message from '../../components/Message.jsx';
 import Loading from '../../components/Loading.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
+import Picker from '../../components/Picker.jsx';
 import Icon from '../../components/Icon.jsx';
 import Stat from '../../components/Stat.jsx';
 
@@ -65,11 +66,10 @@ export default function Reports() {
 
   const counters = options.data?.counters || [];
   const counter = counters.find((c) => String(c.id) === counterId);
-  const scope = counter ? `${counter.name} counter` : 'All counters';
   const period = !dates.from || incomplete ? (range === 'all' ? 'all stored records' : 'choose both dates')
     : dates.from === dates.to ? formatDate(dates.from)
       : `${formatDate(dates.from)} to ${formatDate(dates.to)}`;
-  const description = `${scope} · ${period}.`;
+  const description = `${period[0].toUpperCase()}${period.slice(1)}.`;
 
   const filterBar = (
     <>
@@ -107,8 +107,7 @@ export default function Reports() {
               )}
             </div>
             <div className="date-presets" role="group" aria-label="Quick ranges">
-              <span>Quick pick</span>
-              {presets().map(([label, value]) => (
+                            {presets().map(([label, value]) => (
                 <button key={label} type="button" className="date-preset"
                   aria-pressed={custom.from === value.from && custom.to === value.to}
                   onClick={() => setCustom(value)}>{label}</button>
@@ -118,20 +117,11 @@ export default function Reports() {
           </div>
         )}
         <div className="report-row">
-          <h2 className="card-title">
-            <span className="card-icon"><Icon name="window" /></span>Counter
-          </h2>
-          <div className="segmented counter-seg" role="group" aria-label="Counter">
-            <button type="button" className="seg" aria-pressed={!counterId} onClick={() => setCounterId('')}>
-              All counters
-            </button>
-            {counters.map((c) => (
-              <button key={c.id} type="button" className="seg" aria-pressed={counterId === String(c.id)}
-                onClick={() => setCounterId(String(c.id))}>
-                <b className="seg-letter">{c.prefix}</b>{c.name}
-              </button>
-            ))}
-          </div>
+          <Picker blankId="all" placeholder="All counters" title="Choose a counter"
+            subtitle={`${counters.length} available`}
+            items={[{ id: 'all', name: 'All counters' }, ...counters.map((c) => ({ id: c.id, name: c.name, badge: c.prefix }))]}
+            value={counterId || 'all'}
+            onChange={(v) => setCounterId(v === 'all' ? '' : v)} />
         </div>
       </div>
     </>
