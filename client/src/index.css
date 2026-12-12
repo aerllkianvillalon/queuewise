@@ -580,14 +580,6 @@ tbody tr { transition: background-color .15s; }
 .filter-card { animation: st-rise .45s ease both; }
 .filter-card .filters { align-items: flex-end; }
 
-/* Report period: pill buttons */
-.range-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
-.range-bar .filters, .range-bar .message { flex: 1 0 100%; margin: 0; }
-.range-label { color: var(--muted); font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.range-buttons { gap: .4rem; padding: .3rem; border-radius: 999px; background: #eef4f2; }
-.range-buttons button { padding: .45rem 1rem; border-radius: 999px; border-color: transparent; font-size: .92rem; }
-.range-buttons button.secondary { background: transparent; color: var(--muted); }
-.range-buttons button.secondary:hover { background: #dfece8; color: var(--ink); }
 @media (max-width: 860px) { .toolbar .search { margin-left: 0; } .staff-split { grid-template-columns: minmax(0, 1fr); } }
 
 /* Footer: full width, at the bottom of the page */
@@ -608,3 +600,20 @@ tbody tr { transition: background-color .15s; }
   .shell .content > main { padding-bottom: 1.5rem; }
   .shell .site-footer { padding-bottom: 6.5rem; }
 }
+
+/* Segmented buttons (report period, account type filter) */
+.segmented { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; padding: .3rem; border-radius: 14px; background: #e9f1ee; }
+.seg { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .7rem .75rem; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-weight: 700; font-size: .95rem; box-shadow: none; transition: background-color .2s, color .2s, box-shadow .2s; }
+.seg:hover { background: #ffffff80; color: var(--ink); }
+.seg[aria-pressed="true"] { background: white; color: var(--primary); box-shadow: 0 1px 3px #0f2a2a26, 0 4px 12px #0f2a2a14; }
+.seg .icon { width: 1.1rem; height: 1.1rem; }
+.seg-count { min-width: 1.4rem; padding: .05rem .4rem; border-radius: 99px; background: #0f5c551a; color: var(--primary); font-size: .75rem; text-align: center; }
+.period-card .segmented { margin-top: .25rem; }
+.period-dates { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 14px; background: #f3f8f6; border: 1px solid var(--line); animation: st-rise .3s ease both; }
+.period-dates .field { flex: 0 1 220px; margin: 0; }
+.period-arrow { display: grid; place-items: center; height: 2.6rem; color: var(--muted); }
+.period-card .message { margin-top: 1rem; }
+@media (max-width: 700px) { .segmented { grid-template-columns: repeat(2, minmax(0, 1fr)); } .period-arrow { display: none; } .period-dates .field { flex: 1 1 100%; } }
+
+
+.period-arrow .icon { transform: rotate(-90deg); }
