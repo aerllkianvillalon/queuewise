@@ -64,7 +64,9 @@ export default function History() {
   return (
     <>
       <PageHeader title="Queue history">Find past and current queue records.</PageHeader>
-      <div className="panel filters">
+      <div className="panel filter-card">
+        <h2 className="card-title"><span className="card-icon"><Icon name="filter" /></span>Filters</h2>
+        <div className="filters">
         <FormField label="Counter" placeholder="All" value={filters.counterId}
           options={(options.data?.counters || []).map((c) => ({ value: c.id, label: c.name }))}
           onChange={change('counterId')} />
@@ -75,6 +77,7 @@ export default function History() {
           onClick={() => setFilters({ counterId: '', date: '', status: '' })}>
           Clear filters
         </button>
+        </div>
       </div>
       <Message text={error || options.error || exportError} />
       <section className="card-table">
