@@ -91,7 +91,7 @@ export default function History() {
           </button>
         </div>
         {data ? (
-          <DataTable columns={columns} rows={data}
+          <DataTable columns={columns} rows={data} pageSize={10}
             emptyText="No records match these filters. Try another date, counter or status." />
         ) : !error && <Loading />}
       </section>

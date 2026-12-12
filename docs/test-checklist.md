@@ -51,3 +51,5 @@
 - [ ] Admin menu shows no scrollbar at 100% zoom
 - [ ] Reports: "Choose dates" shows From, To, the day count and quick picks; the Counter buttons filter the tiles and both charts
 - [ ] Delete, skip and cancel pop-ups show an icon, a title, a message and two buttons
+- [ ] History, User accounts, Counters and Services show 10 rows per page with page numbers; with 10 rows or fewer the page numbers are hidden
+- [ ] Searching, filtering or switching tabs goes back to page 1

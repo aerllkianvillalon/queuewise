@@ -3,10 +3,11 @@ import Icon from './Icon.jsx';
 
 // A dashed "Choose ..." field that opens a pop-up list (a native dialog) with one choice per row.
 //   items: [{ id, name, badge }]   badge is an optional letter shown in the row
-export default function Picker({ placeholder, title, subtitle, badge, items, value, onChange }) {
+export default function Picker({ placeholder, title, subtitle, badge, items, value, onChange, blankId }) {
   const [open, setOpen] = useState(false);
   const box = useRef(null);
-  const chosen = items.find((item) => String(item.id) === String(value));
+  const chosen = blankId !== undefined && String(value) === String(blankId)
+    ? undefined : items.find((item) => String(item.id) === String(value));
 
   useEffect(() => {
     const dialog = box.current;
