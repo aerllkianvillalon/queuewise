@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import useLoad from '../../api/useLoad.js';
 import DataTable from '../../components/DataTable.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
+import Greeting from '../../components/Greeting.jsx';
 import Picker from '../../components/Picker.jsx';
 import Loading from '../../components/Loading.jsx';
 import Icon from '../../components/Icon.jsx';
@@ -55,7 +56,6 @@ export default function StaffDashboard() {
 
   const counters = (options.data?.counters || []).filter((c) => !assigned.length || assigned.includes(c.id));
   const counter = counters.find((c) => String(c.id) === counterId);
-  const first = user.full_name.split(' ')[0];
   // With only one counter to choose from, it is picked automatically (and shown, locked).
   const onlyOne = counters.length === 1;
   useEffect(() => {
@@ -73,12 +73,7 @@ export default function StaffDashboard() {
           ? `${counter ? `${counter.name} counter. ` : ''}Call students in order.`
           : 'Choose your counter, then call students in order.'}
       </PageHeader>
-      <section className="st-intro" aria-label="Welcome">
-        <div>
-          <h2>Hi, {first}</h2>
-          <p>{intro}</p>
-        </div>
-      </section>
+      <Greeting name={user.full_name}>{intro}</Greeting>
       {/* Everyone sees this step. With only one counter it is already chosen and locked. */}
       {counters.length > 0 && (
         <fieldset className="st-card staff-counter" disabled={busy}>

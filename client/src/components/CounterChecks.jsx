@@ -1,22 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Icon from './Icon.jsx';
+import PickerDialog, { PickRow } from './PickerDialog.jsx';
 
 // Chooses which counters a staff member can work at, in the same dashed field and pop-up
 // style as the other pickers. Nothing chosen means "all counters".
 //   value: list of counter ids as strings.   onChange gets the new list.
 export default function CounterChecks({ label, counters, value, onChange, hint }) {
   const [open, setOpen] = useState(false);
-  const box = useRef(null);
   const chosen = value || [];
   const names = counters.filter((c) => chosen.includes(String(c.id))).map((c) => c.name);
-
-  useEffect(() => {
-    const dialog = box.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-
+  const close = () => setOpen(false);
   const toggle = (id) => {
     const key = String(id);
     onChange(chosen.includes(key) ? chosen.filter((x) => x !== key) : [...chosen, key]);
@@ -42,44 +35,15 @@ export default function CounterChecks({ label, counters, value, onChange, hint }
       </button>
       {hint && <small className="hint">{hint}</small>}
 
-      <dialog ref={box} className="st-picker" onClose={() => setOpen(false)}
-        onClick={(e) => { if (e.target === box.current) setOpen(false); }} aria-label="Choose counters">
-        <div className="st-picker-head">
-          <span className="st-letter" aria-hidden="true"><Icon name="window" /></span>
-          <div>
-            <h2>Choose counters</h2>
-            <p>Pick one or more, or leave on All counters</p>
-          </div>
-          <button type="button" className="st-picker-close" onClick={() => setOpen(false)} aria-label="Close">
-            <Icon name="close" />
-          </button>
-        </div>
-        <ul className="st-pick-list">
-          <li>
-            <button type="button" className={chosen.length === 0 ? 'st-pick selected' : 'st-pick'}
-              aria-pressed={chosen.length === 0} onClick={() => onChange([])}>
-              <span className="st-pick-name">All counters</span>
-              <span className="st-pick-mark" aria-hidden="true">{chosen.length === 0 && <Icon name="check" />}</span>
-            </button>
-          </li>
-          {counters.map((c) => {
-            const selected = chosen.includes(String(c.id));
-            return (
-              <li key={c.id}>
-                <button type="button" className={selected ? 'st-pick selected' : 'st-pick'}
-                  aria-pressed={selected} onClick={() => toggle(c.id)}>
-                  <span className="st-letter small" aria-hidden="true">{c.prefix}</span>
-                  <span className="st-pick-name">{c.name}</span>
-                  <span className="st-pick-mark" aria-hidden="true">{selected && <Icon name="check" />}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="st-picker-foot">
-          <button type="button" onClick={() => setOpen(false)}>Done</button>
-        </div>
-      </dialog>
+      <PickerDialog open={open} onClose={close} title="Choose counters"
+        subtitle="Pick one or more, or leave on All counters"
+        footer={<div className="st-picker-foot"><button type="button" onClick={close}>Done</button></div>}>
+        <PickRow name="All counters" selected={chosen.length === 0} onClick={() => onChange([])} />
+        {counters.map((c) => (
+          <PickRow key={c.id} badge={c.prefix} name={c.name} selected={chosen.includes(String(c.id))}
+            onClick={() => toggle(c.id)} />
+        ))}
+      </PickerDialog>
     </div>
   );
 }

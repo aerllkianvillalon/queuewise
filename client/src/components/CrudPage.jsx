@@ -34,12 +34,12 @@ export default function CrudPage({
   const [deleteError, setDeleteError] = useState('');
   const [busy, setBusy] = useState(false);
   const noticeBox = useRef(null);
+  const formRef = useRef(null);
 
   // The message sits under the summary tiles, so bring it into view when it changes.
   useEffect(() => {
     if (notice || deleteError) noticeBox.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [notice, deleteError]);
-  const formRef = useRef(null);
 
   function reset() {
     setForm(emptyForm);

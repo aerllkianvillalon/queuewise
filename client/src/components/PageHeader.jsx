@@ -1,8 +1,7 @@
-import { useEffect } from 'react';
+import useTitle from '../useTitle.js';
 
 export default function PageHeader({ title, children }) {
-  // Show the page name on the browser tab.
-  useEffect(() => { document.title = `${title} | QueueWise`; }, [title]);
+  useTitle(title);
 
   const today = new Date().toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric' });
   return (

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import useModal from '../useModal.js';
 import Icon from './Icon.jsx';
 
 // A centered "are you sure?" box with a round icon on top. The browser's <dialog> handles
@@ -7,11 +7,7 @@ export default function ConfirmDialog({
   open, title, message, confirmLabel = 'Delete', cancelLabel = 'Cancel',
   icon = 'trash', tone = 'danger', onConfirm, onCancel,
 }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    if (open && !ref.current.open) ref.current.showModal();
-    if (!open && ref.current.open) ref.current.close();
-  }, [open]);
+  const ref = useModal(open);
 
   return (
     <dialog ref={ref} className={`confirm ${tone}`} onClose={onCancel} aria-labelledby="confirm-title">
