@@ -149,20 +149,48 @@ router.put('/users/:id', async (req, res) => {
   res.json({ message: 'Saved.' });
 });
 
+// How many queue records belong to this account? A student's own numbers, or the numbers a staff member served.
+router.get('/users/:id/usage', async (req, res) => {
+  const id = toId(req.params.id);
+  const [found] = await pool.query("SELECT role FROM users WHERE id = ? AND role IN ('student', 'staff')", [id]);
+  if (!found.length) throw new HttpError(404, 'Account not found.');
+  const column = found[0].role === 'student' ? 'student_id' : 'served_by';
+  const [[{ entries }]] = await pool.query(`SELECT COUNT(*) AS entries FROM queue_entries WHERE ${column} = ?`, [id]);
+  res.json({ entries });
+});
+
+// Without ?withHistory=1 an account that is part of the queue history cannot be deleted.
+// With it, a student's own queue records are deleted too. For a staff member, the records
+// stay (they belong to the students), and only the "served by" link is cleared.
 router.delete('/users/:id', async (req, res) => {
-  let result;
+  const id = toId(req.params.id);
+  const withHistory = req.query.withHistory === '1';
+  const connection = await pool.getConnection();
   try {
-    [result] = await pool.query(
-      "DELETE FROM users WHERE id = ? AND role IN ('student', 'staff')", [toId(req.params.id)]
+    await connection.beginTransaction();
+    const [found] = await connection.query(
+      "SELECT role FROM users WHERE id = ? AND role IN ('student', 'staff') FOR UPDATE", [id]
     );
+    if (!found.length) throw new HttpError(404, 'Account not found.');
+    if (withHistory) {
+      if (found[0].role === 'student') {
+        await connection.query('DELETE FROM queue_entries WHERE student_id = ?', [id]);
+      } else {
+        await connection.query('UPDATE queue_entries SET served_by = NULL WHERE served_by = ?', [id]);
+      }
+    }
+    await connection.query('DELETE FROM users WHERE id = ?', [id]);
+    await connection.commit();
+    res.json({ message: 'Deleted.' });
   } catch (error) {
+    await connection.rollback();
     if (error.code === 'ER_ROW_IS_REFERENCED_2') {
-      throw new HttpError(409, 'This account is part of the queue history, so it cannot be deleted. To stop it from logging in, edit it and set Status to Blocked.');
+      throw new HttpError(409, 'This account is part of the queue history, so it cannot be deleted without its history.');
     }
     throw error;
+  } finally {
+    connection.release();
   }
-  if (!result.affectedRows) throw new HttpError(404, 'Account not found.');
-  res.json({ message: 'Deleted.' });
 });
 
 export default router;

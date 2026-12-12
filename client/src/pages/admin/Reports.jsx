@@ -2,7 +2,6 @@ import { BarElement, CategoryScale, Chart, Legend, LinearScale, Title, Tooltip }
 import { Bar } from 'react-chartjs-2';
 import { useState } from 'react';
 import useLoad from '../../api/useLoad.js';
-import FormField from '../../components/FormField.jsx';
 import { dateInManila, formatDate, formatHour } from '../../format.js';
 import Message from '../../components/Message.jsx';
 import Loading from '../../components/Loading.jsx';
@@ -25,7 +24,29 @@ const chartOptions = (yLabel) => ({
 
 const ranges = [['all', 'All time', 'chart'], ['today', 'Today', 'clock'], ['week', 'Last 7 days', 'hourglass'], ['custom', 'Choose dates', 'calendar']];
 
+// Days in a custom range, counting both ends.
+function countDays(from, to) {
+  return Math.round((new Date(to) - new Date(from)) / 86400000) + 1;
+}
+
+// Quick ranges for "Choose dates". Dates are "YYYY-MM-DD" in UTC+8.
+function presets() {
+  const today = dateInManila();
+  const [year, month] = today.split('-').map(Number);
+  const pad = (n) => String(n).padStart(2, '0');
+  const lastMonthEnd = new Date(Date.UTC(year, month - 1, 0)); // day 0 = last day of the previous month
+  const lastMonthStart = new Date(Date.UTC(year, month - 2, 1));
+  const iso = (d) => d.toISOString().slice(0, 10);
+  return [
+    ['This month', { from: `${year}-${pad(month)}-01`, to: today }],
+    ['Last 30 days', { from: dateInManila(29), to: today }],
+    ['Last month', { from: iso(lastMonthStart), to: iso(lastMonthEnd) }],
+  ];
+}
+
 export default function Reports() {
+  const options = useLoad('/options');
+  const [counterId, setCounterId] = useState('');
   const [range, setRange] = useState('all');
   const [custom, setCustom] = useState({ from: dateInManila(6), to: dateInManila() });
 
@@ -37,38 +58,81 @@ export default function Reports() {
   const incomplete = range === 'custom' && !(custom.from && custom.to);
   const reversed = range === 'custom' && !incomplete && custom.from > custom.to;
   // An empty path tells useLoad to wait until the dates make sense.
-  const path = incomplete || reversed ? '' : `/reports/summary?${new URLSearchParams(dates)}`;
+  const query = new URLSearchParams(dates);
+  if (counterId) query.set('counterId', counterId);
+  const path = incomplete || reversed ? '' : `/reports/summary?${query}`;
   const { data, error } = useLoad(path);
 
-  const description = !dates.from || incomplete ? (range === 'all' ? 'All stored queue records.' : 'Choose both dates.')
-    : dates.from === dates.to ? `Records from ${formatDate(dates.from)}.`
-      : `Records from ${formatDate(dates.from)} to ${formatDate(dates.to)}.`;
+  const counters = options.data?.counters || [];
+  const counter = counters.find((c) => String(c.id) === counterId);
+  const scope = counter ? `${counter.name} counter` : 'All counters';
+  const period = !dates.from || incomplete ? (range === 'all' ? 'all stored records' : 'choose both dates')
+    : dates.from === dates.to ? formatDate(dates.from)
+      : `${formatDate(dates.from)} to ${formatDate(dates.to)}`;
+  const description = `${scope} · ${period}.`;
 
   const filterBar = (
     <>
       <PageHeader title="Reports">{description}</PageHeader>
       <div className="panel period-card">
-        <h2 className="card-title">
-          <span className="card-icon"><Icon name="calendar" /></span>Report period
-        </h2>
-        <div className="segmented" role="group" aria-label="Report period">
-          {ranges.map(([value, label, icon]) => (
-            <button key={value} type="button" className="seg" aria-pressed={range === value}
-              onClick={() => setRange(value)}>
-              <Icon name={icon} />{label}
-            </button>
-          ))}
+        <div className="report-row">
+          <h2 className="card-title">
+            <span className="card-icon"><Icon name="calendar" /></span>Report period
+          </h2>
+          <div className="segmented" role="group" aria-label="Report period">
+            {ranges.map(([value, label, icon]) => (
+              <button key={value} type="button" className="seg" aria-pressed={range === value}
+                onClick={() => setRange(value)}>
+                <Icon name={icon} />{label}
+              </button>
+            ))}
+          </div>
         </div>
         {range === 'custom' && (
-          <div className="period-dates">
-            <FormField label="From" type="date" value={custom.from}
-              onChange={(e) => setCustom({ ...custom, from: e.target.value })} />
-            <span className="period-arrow" aria-hidden="true"><Icon name="chevron" /></span>
-            <FormField label="To" type="date" value={custom.to}
-              onChange={(e) => setCustom({ ...custom, to: e.target.value })} />
+          <div className="date-range">
+            <div className="date-boxes">
+              <label className="date-box">
+                <span>From</span>
+                <input type="date" value={custom.from} max={custom.to || undefined}
+                  onChange={(e) => setCustom({ ...custom, from: e.target.value })} />
+              </label>
+              <span className="date-arrow" aria-hidden="true"><Icon name="chevron" /></span>
+              <label className="date-box">
+                <span>To</span>
+                <input type="date" value={custom.to} min={custom.from || undefined}
+                  onChange={(e) => setCustom({ ...custom, to: e.target.value })} />
+              </label>
+              {!incomplete && !reversed && (
+                <span className="date-days">{countDays(custom.from, custom.to)} {countDays(custom.from, custom.to) === 1 ? 'day' : 'days'}</span>
+              )}
+            </div>
+            <div className="date-presets" role="group" aria-label="Quick ranges">
+              <span>Quick pick</span>
+              {presets().map(([label, value]) => (
+                <button key={label} type="button" className="date-preset"
+                  aria-pressed={custom.from === value.from && custom.to === value.to}
+                  onClick={() => setCustom(value)}>{label}</button>
+              ))}
+            </div>
+            <Message text={reversed ? 'The start date is after the end date.' : ''} />
           </div>
         )}
-        <Message text={reversed ? 'The start date is after the end date.' : ''} />
+        <div className="report-row">
+          <h2 className="card-title">
+            <span className="card-icon"><Icon name="window" /></span>Counter
+          </h2>
+          <div className="segmented counter-seg" role="group" aria-label="Counter">
+            <button type="button" className="seg" aria-pressed={!counterId} onClick={() => setCounterId('')}>
+              All counters
+            </button>
+            {counters.map((c) => (
+              <button key={c.id} type="button" className="seg" aria-pressed={counterId === String(c.id)}
+                onClick={() => setCounterId(String(c.id))}>
+                <b className="seg-letter">{c.prefix}</b>{c.name}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </>
   );
@@ -89,7 +153,7 @@ export default function Reports() {
       <div className="tiles admin-tiles">
         <Stat icon="ticket" label="Numbers taken" value={total} />
         <Stat icon="clock" label="Busiest hour" value={peak ? formatHour(peak.hour) : 'No data'} />
-        <Stat icon="window" label="Longest average wait" value={slowest ? slowest.name : 'No data'} />
+        <Stat icon="window" label={counter ? 'Slowest service' : 'Longest average wait'} value={slowest ? slowest.name : 'No data'} />
       </div>
       {!total && <p className="panel empty muted">No queue records for this period. Try another date range.</p>}
       <section className="panel">
@@ -105,8 +169,10 @@ export default function Reports() {
         </div>
       </section>
       <section className="panel">
-        <h2 className="card-title"><span className="card-icon"><Icon name="clock" /></span>Average wait per counter</h2>
-        <p className="muted">Minutes from taking a number to being called, for served students.</p>
+        <h2 className="card-title"><span className="card-icon"><Icon name="clock" /></span>{counter ? 'Average wait per service' : 'Average wait per counter'}</h2>
+        <p className="muted">
+          Minutes from taking a number to being called, for served students{counter ? ` at ${counter.name}` : ''}.
+        </p>
         <div className="chart">
           <Bar options={chartOptions('Minutes')}
             data={{

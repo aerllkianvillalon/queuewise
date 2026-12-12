@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../../api/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import useLoad from '../../api/useLoad.js';
 import DataTable from '../../components/DataTable.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
+import Picker from '../../components/Picker.jsx';
 import Loading from '../../components/Loading.jsx';
 import Icon from '../../components/Icon.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
@@ -55,15 +56,22 @@ export default function StaffDashboard() {
   const counters = (options.data?.counters || []).filter((c) => !assigned || c.id === assigned);
   const counter = counters.find((c) => String(c.id) === counterId);
   const first = user.full_name.split(' ')[0];
+  // With only one counter to choose from, pick it automatically and skip the step.
+  const onlyOne = counters.length === 1;
+  useEffect(() => {
+    if (onlyOne && !counterId) setCounterId(String(counters[0].id));
+  }, [onlyOne, counterId, counters]);
   const intro = !counterId
-    ? (assigned ? 'Loading your counter…' : 'Choose your counter to see its line.')
+    ? (assigned || onlyOne ? 'Loading your counter…' : 'Choose your counter to see its line.')
     : !queue.data ? 'Loading the line…'
       : `${counter?.name || 'Your'} counter: ${waiting.length ? `${waiting.length} waiting` : 'no one is waiting'}${current ? `, ${current.code} is being served.` : '.'}`;
 
   return (
     <>
       <PageHeader title="Staff dashboard">
-        {assigned ? 'Call students at your counter in order.' : 'Choose your counter, then call students in order.'}
+        {counterId
+          ? `${counter ? `${counter.name} counter. ` : ''}Call students in order.`
+          : 'Choose your counter, then call students in order.'}
       </PageHeader>
       <section className="st-intro" aria-label="Welcome">
         <div>
@@ -71,20 +79,16 @@ export default function StaffDashboard() {
           <p>{intro}</p>
         </div>
       </section>
-      <fieldset className="st-card staff-counter" disabled={busy}>
-        <legend><span className="st-step">1</span>{assigned ? 'Your counter' : 'Choose your counter'}</legend>
-        <div className="st-options">
-          {counters.map((c) => (
-            <label key={c.id} className="st-option">
-              <input type="radio" name="counter" value={c.id} checked={String(c.id) === counterId}
-                onChange={() => { setCounterId(String(c.id)); setActionError(''); }} />
-              <span className="st-letter" aria-hidden="true">{c.prefix}</span>
-              <span className="st-option-name">{c.name}</span>
-              <span className="st-tick" aria-hidden="true"><Icon name="check" /></span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {/* A staff member with a fixed counter goes straight to their line. Others pick a counter. */}
+      {!assigned && !onlyOne && (
+        <fieldset className="st-card staff-counter" disabled={busy}>
+          <legend><span className="st-step">1</span>Choose your counter</legend>
+          <Picker placeholder="Choose a counter" title="Choose your counter" badge={counter?.prefix}
+            subtitle={`${counters.length} available`}
+            items={counters.map((c) => ({ id: c.id, name: c.name, badge: c.prefix }))}
+            value={counterId} onChange={(id) => { setCounterId(id); setActionError(''); }} />
+        </fieldset>
+      )}
       <Message text={options.error || queue.error || actionError} />
 
       {!counterId && <p className="panel empty muted">Choose a counter to see today's line.</p>}
@@ -136,7 +140,7 @@ export default function StaffDashboard() {
         <Icon name="clock" />
         <span>Numbers are called in the order they were taken. This page refreshes by itself every few seconds.</span>
       </p>
-      <ConfirmDialog open={Boolean(skipping)} title={`Skip ${skipping?.code || ''}?`}
+      <ConfirmDialog open={Boolean(skipping)} title={`Skip ${skipping?.code || ''}?`} icon="skip" tone="warning"
         message="The student will lose this place in line." confirmLabel="Skip student"
         onCancel={() => setSkipping(null)}
         onConfirm={() => {

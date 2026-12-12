@@ -34,7 +34,9 @@ Students register on the login page (full name, student number, course, section,
 Each student number can have only one account. The app cannot check numbers against school records,
 so staff compare the number with the school ID at the counter.
 Admins can also add, edit, block and delete student and staff accounts (User accounts), and set a new
-password for anyone who forgot theirs. Each staff account can be assigned to a counter or to all counters.
+password for anyone who forgot theirs.
+Deleting a student who has queue records also deletes those records, after a warning. Deleting a staff
+account keeps the records, because they belong to the students. Each staff account can be assigned to a counter or to all counters.
 
 ## More features
 - Students can cancel a waiting number, see the number being served and see if their number was skipped.
@@ -42,7 +44,7 @@ password for anyone who forgot theirs. Each staff account can be assigned to a c
 - Admins can block or unblock student and staff accounts (User accounts, Status).
 - Staff and history views show the student's current name, course, section and student number.
 - Past records keep the ticket code, counter name and service name used at that time.
-- Reports can be filtered by date. History can be downloaded as a CSV file.
+- Reports can be filtered by date and by counter. History can be downloaded as a CSV file.
 
 ## If the page says "Cannot reach the server"
 The API is not running or cannot start. In `server`, run `npm run dev` and read the last lines it prints.

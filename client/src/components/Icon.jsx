@@ -22,6 +22,8 @@ const paths = {
   plus: 'M12 5v14 M5 12h14',
   edit: 'M4 20h4L19 9l-4-4L4 16v4z M13.5 6.5l4 4',
   filter: 'M4 5h16l-6 7v6l-4 2v-8L4 5z',
+  trash: 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6',
+  skip: 'M5 5l9 7-9 7V5z M19 5v14',
   logout: 'M10 4H5v16h5 M15 8l4 4l-4 4 M19 12H9',
 };
 
