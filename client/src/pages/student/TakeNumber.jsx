@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import Loading from '../../components/Loading.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import CountUp from '../../components/CountUp.jsx';
+import ServedAlert from '../../components/ServedAlert.jsx';
 import Greeting from '../../components/Greeting.jsx';
 import Stat from '../../components/Stat.jsx';
 import Message from '../../components/Message.jsx';
@@ -50,6 +51,7 @@ export default function TakeNumber() {
       <>
         <PageHeader title="Take a number">You can hold one number at a time.</PageHeader>
         <Welcome name={user.full_name} active={active} />
+        <ServedAlert />
       </>
     );
   }
@@ -77,6 +79,7 @@ export default function TakeNumber() {
     <>
       <PageHeader title="Take a number">Choose a counter and a service. Your number appears right away.</PageHeader>
       <Welcome name={user.full_name} />
+      <ServedAlert />
       <form className="st-layout" onSubmit={handleSubmit}>
         <div className="st-steps">
           <fieldset className="st-card">

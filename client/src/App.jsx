@@ -40,7 +40,8 @@ export default function App() {
       <Navbar />
       <div className={user ? 'content' : undefined}>
         <main>
-          {user?.role === 'student' && <ServedAlert />}
+          {/* On Take a number the alert sits under the greeting instead. */}
+          {user?.role === 'student' && location.pathname !== '/take' && <ServedAlert />}
           <Routes>
             <Route path="/login" element={user ? <Navigate to={homeFor(user.role)} replace /> : <Login />} />
             <Route path="/register" element={user ? <Navigate to={homeFor(user.role)} replace /> : <Register />} />
