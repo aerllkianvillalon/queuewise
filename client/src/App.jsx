@@ -32,26 +32,30 @@ export default function App() {
   const location = useLocation();
   if (loading) return <main>Loading…</main>;
 
+  const showFooter = user && !['/about', '/privacy'].includes(location.pathname);
+
   return (
     <div className={user ? 'shell' : undefined}>
       <Navbar />
-      <main>
-        <Routes>
-          <Route path="/login" element={user ? <Navigate to={homeFor(user.role)} replace /> : <Login />} />
-          <Route path="/register" element={user ? <Navigate to={homeFor(user.role)} replace /> : <Register />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/privacy" element={<Privacy />} />
-          {pages.map((page) => (
-            <Route
-              key={page.path}
-              path={page.path}
-              element={<ProtectedRoute roles={page.roles}>{page.element}</ProtectedRoute>}
-            />
-          ))}
-          <Route path="*" element={<Navigate to={user ? homeFor(user.role) : '/login'} replace />} />
-        </Routes>
-        {user && !['/about', '/privacy'].includes(location.pathname) && <Footer />}
-      </main>
+      <div className={user ? 'content' : undefined}>
+        <main>
+          <Routes>
+            <Route path="/login" element={user ? <Navigate to={homeFor(user.role)} replace /> : <Login />} />
+            <Route path="/register" element={user ? <Navigate to={homeFor(user.role)} replace /> : <Register />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/privacy" element={<Privacy />} />
+            {pages.map((page) => (
+              <Route
+                key={page.path}
+                path={page.path}
+                element={<ProtectedRoute roles={page.roles}>{page.element}</ProtectedRoute>}
+              />
+            ))}
+            <Route path="*" element={<Navigate to={user ? homeFor(user.role) : '/login'} replace />} />
+          </Routes>
+        </main>
+        {showFooter && <Footer />}
+      </div>
     </div>
   );
 }
