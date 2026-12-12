@@ -12,6 +12,7 @@ import { dateInManila, formatClass, formatDate, formatTime } from '../../format.
 import StatusBadge from '../../components/StatusBadge.jsx';
 
 const statuses = ['waiting', 'serving', 'served', 'skipped', 'cancelled'];
+const noFilters = { counterId: '', date: '', status: '' };
 const timeOrBlank = (text) => (text ? formatTime(text) : '');
 
 const csvColumns = [
@@ -41,7 +42,7 @@ const columns = [
 ];
 
 export default function History() {
-  const [filters, setFilters] = useState({ counterId: '', date: '', status: '' });
+  const [filters, setFilters] = useState(noFilters);
   const options = useLoad('/options');
   const { data, error } = useLoad(`/history?${new URLSearchParams(filters)}`);
   const change = (name) => (e) => setFilters({ ...filters, [name]: e.target.value });
@@ -68,15 +69,16 @@ export default function History() {
         <h2 className="card-title"><span className="card-icon"><Icon name="filter" /></span>Filters</h2>
         <div className="filters">
           <FormField label="Counter" placeholder="All" value={filters.counterId}
-          options={(options.data?.counters || []).map((c) => ({ value: c.id, label: c.name }))}
-          onChange={change('counterId')} />
-        <FormField label="Date" type="date" value={filters.date} onChange={change('date')} />
-        <FormField label="Status" placeholder="All" value={filters.status}
-          options={statuses.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))} onChange={change('status')} />
-        <button className="secondary" disabled={!Object.values(filters).some(Boolean)}
-          onClick={() => setFilters({ counterId: '', date: '', status: '' })}>
-          Clear filters
-        </button>
+            options={(options.data?.counters || []).map((c) => ({ value: c.id, label: c.name }))}
+            onChange={change('counterId')} />
+          <FormField label="Date" type="date" value={filters.date} onChange={change('date')} />
+          <FormField label="Status" placeholder="All" value={filters.status}
+            options={statuses.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))}
+            onChange={change('status')} />
+          <button className="secondary" disabled={!Object.values(filters).some(Boolean)}
+            onClick={() => setFilters(noFilters)}>
+            Clear filters
+          </button>
         </div>
       </div>
       <Message text={error || options.error || exportError} />

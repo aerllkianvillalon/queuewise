@@ -1,22 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Icon from './Icon.jsx';
+import PickerDialog, { PickRow } from './PickerDialog.jsx';
 
-// A dashed "Choose ..." field that opens a pop-up list (a native dialog) with one choice per row.
+// A dashed "Choose ..." field that opens a pop-up list with one choice per row.
 //   items: [{ id, name, badge }]   badge is an optional letter shown in the row
+//   blankId: the item that means "nothing chosen" (the field stays dashed)
+//   locked: show the choice without a pop-up (only one option exists)
 export default function Picker({ placeholder, title, subtitle, badge, items, value, onChange, blankId, locked }) {
   const [open, setOpen] = useState(false);
-  const box = useRef(null);
   const chosen = blankId !== undefined && String(value) === String(blankId)
     ? undefined : items.find((item) => String(item.id) === String(value));
 
-  useEffect(() => {
-    const dialog = box.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
-
-  // A locked picker shows the choice but cannot be changed (only one option exists).
   if (locked && chosen) {
     return (
       <div className="st-select chosen locked">
@@ -43,37 +37,12 @@ export default function Picker({ placeholder, title, subtitle, badge, items, val
           </>
         )}
       </button>
-
-      <dialog ref={box} className="st-picker" onClose={() => setOpen(false)}
-        onClick={(e) => { if (e.target === box.current) setOpen(false); }}
-        aria-label={title}>
-        <div className="st-picker-head">
-          <span className="st-letter" aria-hidden="true">{badge || <Icon name="window" />}</span>
-          <div>
-            <h2>{title}</h2>
-            <p>{subtitle}</p>
-          </div>
-          <button type="button" className="st-picker-close" onClick={() => setOpen(false)} aria-label="Close">
-            <Icon name="close" />
-          </button>
-        </div>
-        <ul className="st-pick-list">
-          {items.map((item) => {
-            const selected = String(item.id) === String(value);
-            return (
-              <li key={item.id}>
-                <button type="button" className={selected ? 'st-pick selected' : 'st-pick'}
-                  aria-pressed={selected}
-                  onClick={() => { onChange(String(item.id)); setOpen(false); }}>
-                  {item.badge && <span className="st-letter small" aria-hidden="true">{item.badge}</span>}
-                  <span className="st-pick-name">{item.name}</span>
-                  <span className="st-pick-mark" aria-hidden="true">{selected && <Icon name="check" />}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </dialog>
+      <PickerDialog open={open} onClose={() => setOpen(false)} title={title} subtitle={subtitle} badge={badge}>
+        {items.map((item) => (
+          <PickRow key={item.id} badge={item.badge} name={item.name} selected={String(item.id) === String(value)}
+            onClick={() => { onChange(String(item.id)); setOpen(false); }} />
+        ))}
+      </PickerDialog>
     </>
   );
 }

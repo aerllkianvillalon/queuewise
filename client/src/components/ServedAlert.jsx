@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import useLoad from '../api/useLoad.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import Icon from './Icon.jsx';
+import Message from './Message.jsx';
 
 // Tells a student, on any page, that their number was served. It looks like the green notice
 // after saving, and stays until they close it. The closed alert is remembered in this browser,
@@ -17,17 +17,13 @@ export default function ServedAlert() {
   const last = data?.last;
   if (!last || last.status !== 'served' || String(last.id) === closedId) return null;
 
-  function close() {
+  function remember() {
     setClosedId(String(last.id));
     try { localStorage.setItem(storageKey, String(last.id)); } catch { /* the alert just comes back next time */ }
   }
 
   return (
-    <div className="message success served-alert" role="status" aria-live="polite">
-      <span>Your number {last.code} at {last.counter_name} was served. Thank you!</span>
-      <button type="button" className="message-close" aria-label="Close message" onClick={close}>
-        <Icon name="close" />
-      </button>
-    </div>
+    <Message type="success" className="served-alert" onClose={remember}
+      text={`Your number ${last.code} at ${last.counter_name} was served. Thank you!`} />
   );
 }

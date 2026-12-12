@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import AuthIntro from '../../components/AuthIntro.jsx';
 import FormField from '../../components/FormField.jsx';
 import PasswordField from '../../components/PasswordField.jsx';
 import Message from '../../components/Message.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import useTitle from '../../useTitle.js';
 
 export default function Login() {
   const { login } = useAuth();
@@ -13,7 +14,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { document.title = 'Log in | QueueWise'; }, []);
+  useTitle('Log in');
 
   async function handleSubmit(event) {
     event.preventDefault();

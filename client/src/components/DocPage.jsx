@@ -1,13 +1,13 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth, homeFor } from '../context/AuthContext.jsx';
 import Brand from './Brand.jsx';
 import Footer from './Footer.jsx';
+import useTitle from '../useTitle.js';
 
 // Shared layout for the About and Privacy pages. Works with or without a login.
 export default function DocPage({ title, eyebrow, lead, children }) {
   const { user } = useAuth();
-  useEffect(() => { document.title = `${title} | QueueWise`; }, [title]);
+  useTitle(title);
 
   return (
     <div className={user ? 'doc-wrap' : 'doc-wrap public'}>

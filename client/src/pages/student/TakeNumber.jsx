@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import Loading from '../../components/Loading.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import CountUp from '../../components/CountUp.jsx';
+import Greeting from '../../components/Greeting.jsx';
 import Stat from '../../components/Stat.jsx';
 import Message from '../../components/Message.jsx';
 import Picker from '../../components/Picker.jsx';
@@ -14,23 +15,13 @@ import useBalancedColumns from '../../useBalancedColumns.js';
 
 // The greeting strip. When the student already holds a number, it shows that number and a shortcut.
 function Welcome({ name, active }) {
-  const first = name.split(' ')[0];
   return (
-    <section className="st-intro" aria-label="Welcome">
-      <div>
-        <h2>Hi, {first}</h2>
-        <p>
-          {active
-            ? `You already have a number in line at ${active.counter_name}: ${active.service_name}.`
-            : "Pick a counter and a service. We'll show you where you are in line."}
-        </p>
-      </div>
-      {active && (
-        <div className="st-mine">
-          <Link className="button gold" to="/status">View my status</Link>
-        </div>
-      )}
-    </section>
+    <Greeting name={name}
+      aside={active && <div className="st-mine"><Link className="button gold" to="/status">View my status</Link></div>}>
+      {active
+        ? `You already have a number in line at ${active.counter_name}: ${active.service_name}.`
+        : "Pick a counter and a service. We'll show you where you are in line."}
+    </Greeting>
   );
 }
 

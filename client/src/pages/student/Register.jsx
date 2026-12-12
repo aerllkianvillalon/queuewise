@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AuthIntro from '../../components/AuthIntro.jsx';
 import FormField from '../../components/FormField.jsx';
 import PasswordField from '../../components/PasswordField.jsx';
 import Message from '../../components/Message.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
+import useTitle from '../../useTitle.js';
 
 const emptyForm = { fullName: '', studentNumber: '', course: '', section: '', username: '', password: '' };
 const STEPS = ['About you', 'Your class', 'Your account'];
@@ -18,7 +19,7 @@ export default function Register() {
   const [busy, setBusy] = useState(false);
   const stepRef = useRef(null);
 
-  useEffect(() => { document.title = 'Register | QueueWise'; }, []);
+  useTitle('Register');
 
   // Gives each input its value and change handler.
   const bind = (name) => ({

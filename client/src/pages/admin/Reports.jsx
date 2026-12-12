@@ -58,6 +58,7 @@ export default function Reports() {
 
   const incomplete = range === 'custom' && !(custom.from && custom.to);
   const reversed = range === 'custom' && !incomplete && custom.from > custom.to;
+  const days = countDays(custom.from, custom.to); // only shown when both dates are valid
   // An empty path tells useLoad to wait until the dates make sense.
   const query = new URLSearchParams(dates);
   if (counterId) query.set('counterId', counterId);
@@ -103,11 +104,11 @@ export default function Reports() {
                   onChange={(e) => setCustom({ ...custom, to: e.target.value })} />
               </label>
               {!incomplete && !reversed && (
-                <span className="date-days">{countDays(custom.from, custom.to)} {countDays(custom.from, custom.to) === 1 ? 'day' : 'days'}</span>
+                <span className="date-days">{days} {days === 1 ? 'day' : 'days'}</span>
               )}
             </div>
             <div className="date-presets" role="group" aria-label="Quick ranges">
-                            {presets().map(([label, value]) => (
+              {presets().map(([label, value]) => (
                 <button key={label} type="button" className="date-preset"
                   aria-pressed={custom.from === value.from && custom.to === value.to}
                   onClick={() => setCustom(value)}>{label}</button>
