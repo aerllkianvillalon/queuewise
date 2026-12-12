@@ -1,3 +1,5 @@
+import Brand from './Brand.jsx';
+
 // The teal panel shared by the Log in and Register pages.
 const STEPS = [
   ['Take a number', 'Pick a service and get your ticket.'],
@@ -9,7 +11,7 @@ const STEPS = [
 export default function AuthIntro() {
   return (
     <section className="login-intro">
-      <div className="brand"><span aria-hidden="true">Q</span>QueueWise</div>
+      <Brand />
       <h2>Get your number. See when it's your turn.</h2>
       <p>Queue for campus services without standing in line.</p>
       <ol className="steps">
