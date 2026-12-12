@@ -5,7 +5,6 @@ import useLoad from '../../api/useLoad.js';
 import DataTable from '../../components/DataTable.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
 import Loading from '../../components/Loading.jsx';
-import ChoiceGroup from '../../components/ChoiceGroup.jsx';
 import Icon from '../../components/Icon.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import Stat from '../../components/Stat.jsx';
@@ -53,22 +52,46 @@ export default function StaffDashboard() {
 
   const waiting = rows.filter((row) => row.status === 'waiting');
 
+  const counters = (options.data?.counters || []).filter((c) => !assigned || c.id === assigned);
+  const counter = counters.find((c) => String(c.id) === counterId);
+  const first = user.full_name.split(' ')[0];
+  const intro = !counterId
+    ? (assigned ? 'Loading your counter…' : 'Choose your counter to see its line.')
+    : !queue.data ? 'Loading the line…'
+      : `${counter?.name || 'Your'} counter: ${waiting.length ? `${waiting.length} waiting` : 'no one is waiting'}${current ? `, ${current.code} is being served.` : '.'}`;
+
   return (
     <>
       <PageHeader title="Staff dashboard">
         {assigned ? 'Call students at your counter in order.' : 'Choose your counter, then call students in order.'}
       </PageHeader>
-      <ChoiceGroup legend="Counter" name="counter" value={counterId} disabled={busy}
-        options={(options.data?.counters || [])
-          .filter((c) => !assigned || c.id === assigned).map((c) => ({ value: c.id, label: c.name, mark: c.prefix }))}
-        onChange={(id) => { setCounterId(id); setActionError(''); }} />
+      <section className="st-intro" aria-label="Welcome">
+        <div>
+          <h2>Hi, {first}</h2>
+          <p>{intro}</p>
+        </div>
+      </section>
+      <fieldset className="st-card staff-counter" disabled={busy}>
+        <legend><span className="st-step">1</span>{assigned ? 'Your counter' : 'Choose your counter'}</legend>
+        <div className="st-options">
+          {counters.map((c) => (
+            <label key={c.id} className="st-option">
+              <input type="radio" name="counter" value={c.id} checked={String(c.id) === counterId}
+                onChange={() => { setCounterId(String(c.id)); setActionError(''); }} />
+              <span className="st-letter" aria-hidden="true">{c.prefix}</span>
+              <span className="st-option-name">{c.name}</span>
+              <span className="st-tick" aria-hidden="true"><Icon name="check" /></span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <Message text={options.error || queue.error || actionError} />
 
       {!counterId && <p className="panel empty muted">Choose a counter to see today's line.</p>}
       {counterId && !queue.data && !queue.error && <Loading />}
       {counterId && queue.data && (
         <>
-          <div className="split">
+          <div className="split staff-split">
             {current ? (
               <Ticket code={current.code} title="Now serving"
                 subtitle={`${current.student_name} (${formatClass(current)}), ${current.service_name}`}>
@@ -78,7 +101,8 @@ export default function StaffDashboard() {
                 </div>
               </Ticket>
             ) : (
-              <div className="panel empty">
+              <div className="panel empty call-card">
+                <span className="card-icon big"><Icon name="people" /></span>
                 <h2>No one is being served</h2>
                 <p className="muted">{waiting.length ? 'Ready for the next student.' : 'No one is waiting.'}</p>
                 <button disabled={busy || !waiting.length}
@@ -100,11 +124,18 @@ export default function StaffDashboard() {
             </aside>
           </div>
           <section className="card-table">
-            <div className="toolbar"><h2>Today's line</h2></div>
+            <div className="toolbar">
+              <h2>Today's line</h2>
+              <span className="muted">{rows.length} {rows.length === 1 ? 'entry' : 'entries'}</span>
+            </div>
             <DataTable columns={columns} rows={rows} emptyText="No one is waiting." />
           </section>
         </>
       )}
+      <p className="st-reminder">
+        <Icon name="clock" />
+        <span>Numbers are called in the order they were taken. This page refreshes by itself every few seconds.</span>
+      </p>
       <ConfirmDialog open={Boolean(skipping)} title={`Skip ${skipping?.code || ''}?`}
         message="The student will lose this place in line." confirmLabel="Skip student"
         onCancel={() => setSkipping(null)}
