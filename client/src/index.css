@@ -700,3 +700,6 @@ button.pager-btn.prev .icon { transform: rotate(90deg); }
 button.pager-btn.next .icon { transform: rotate(-90deg); }
 .pager-gap { color: var(--muted); padding: 0 .2rem; }
 @media (max-width: 860px) { nav.pager { justify-content: center; } }
+
+.notice-slot { scroll-margin-top: 1rem; }
+.notice-slot > .message { margin: 0 0 1rem; }
