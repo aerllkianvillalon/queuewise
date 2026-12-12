@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Avatar from './Avatar.jsx';
+import Brand from './Brand.jsx';
 import Icon from './Icon.jsx';
 
 const sectionLabel = { student: 'Actions', staff: 'Queue', admin: 'Manage' };
@@ -46,7 +47,7 @@ export default function Navbar() {
     <header className={collapsed ? 'sidebar collapsed' : 'sidebar'}>
       <div className="sidebar-head">
         <div className="sidebar-top">
-          <div className="brand"><span aria-hidden="true">Q</span><b>QueueWise</b></div>
+          <Brand />
           <button className="menu-button" onClick={toggle} aria-expanded={!collapsed}
             aria-controls="side-menu" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
             <Icon name="menu" />

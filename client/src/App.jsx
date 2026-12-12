@@ -1,7 +1,10 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import Footer from './components/Footer.jsx';
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { useAuth, homeFor } from './context/AuthContext.jsx';
+import About from './pages/About.jsx';
+import Privacy from './pages/Privacy.jsx';
 import Login from './pages/student/Login.jsx';
 import TakeNumber from './pages/student/TakeNumber.jsx';
 import Register from './pages/student/Register.jsx';
@@ -26,6 +29,7 @@ const pages = [
 
 export default function App() {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <main>Loading…</main>;
 
   return (
@@ -35,6 +39,8 @@ export default function App() {
         <Routes>
           <Route path="/login" element={user ? <Navigate to={homeFor(user.role)} replace /> : <Login />} />
           <Route path="/register" element={user ? <Navigate to={homeFor(user.role)} replace /> : <Register />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/privacy" element={<Privacy />} />
           {pages.map((page) => (
             <Route
               key={page.path}
@@ -44,6 +50,7 @@ export default function App() {
           ))}
           <Route path="*" element={<Navigate to={user ? homeFor(user.role) : '/login'} replace />} />
         </Routes>
+        {user && !['/about', '/privacy'].includes(location.pathname) && <Footer />}
       </main>
     </div>
   );
