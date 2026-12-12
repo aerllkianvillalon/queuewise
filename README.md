@@ -16,6 +16,7 @@ Node.js 22 (LTS) and MySQL 8.
 ## Setup
 1. Database (this **deletes and recreates** the `queuewise` database).
    In MySQL Workbench, open and run `database/schema.sql`, then `database/seed.sql`.
+   Already have an older database? Run `database/migrate-staff-counters.sql` once instead. It adds the `staff_counters` table and keeps your data.
    Prefer one file? `database/queuewise-export.sql` holds the same tables and sample data in one script
    (it also deletes and recreates `queuewise`). `database/reports.sql` has the report queries on their own.
 2. API:
