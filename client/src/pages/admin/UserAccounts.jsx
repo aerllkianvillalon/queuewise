@@ -52,6 +52,20 @@ export default function UserAccounts() {
         { label: 'Staff', icon: 'window', value: rows.filter((r) => r.role === 'staff').length },
         { label: 'Blocked', icon: 'pause', value: rows.filter((r) => !r.is_active).length },
       ]}
+      deleteInfo={{
+        usagePath: (r) => `/admin/users/${r.id}/usage`,
+        describe: (r, n) => (r.role === 'student'
+          ? {
+            title: 'Delete account and history?',
+            message: `${r.full_name} has ${n} queue ${n === 1 ? 'record' : 'records'}. Deleting this account also permanently deletes them. History, reports and wait-time estimates will change. This cannot be undone. To keep the history, cancel and set Status to Blocked instead.`,
+            confirmLabel: 'Delete account and history',
+          }
+          : {
+            title: 'Delete this staff account?',
+            message: `${r.full_name} served ${n} queue ${n === 1 ? 'record' : 'records'}. The account will be deleted. Those records stay in the history, because they belong to the students. This cannot be undone.`,
+            confirmLabel: 'Delete account',
+          }),
+      }}
       tabs={{ key: 'role', options: [['', 'All'], ['student', 'Students'], ['staff', 'Staff']] }}
       searchText={(r) => `${r.full_name} ${r.username} ${r.role} ${details(r)}`}
       emptyForm={{

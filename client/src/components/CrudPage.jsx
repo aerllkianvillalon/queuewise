@@ -15,9 +15,11 @@ import Stat from './Stat.jsx';
 //   summary:  function(rows) that returns the summary tiles
 //   searchText: function(row) that returns the text the search box looks in
 //   fields:   a list, or a function(form, editingId) that returns the list (for forms that change)
+//   deleteInfo: optional { usagePath(row), describe(row, count) -> {title, message, confirmLabel} }.
+//             Asks the server how many queue records an account has before it is deleted.
 //   tabs:     optional { key, options: [[value, label], ...] } for filter buttons above the list
 export default function CrudPage({
-  title, description, noun, path, fields, columns, emptyForm, nameKey, summary, searchText, tabs,
+  title, description, noun, path, fields, columns, emptyForm, nameKey, summary, searchText, tabs, deleteInfo,
 }) {
   const { data, error, reload } = useLoad(path);
   const [form, setForm] = useState(emptyForm);
@@ -71,13 +73,26 @@ export default function CrudPage({
     }
   }
 
+  // Asks the server first when the page needs to warn about queue history.
+  async function askDelete(row) {
+    setDeleteError('');
+    setNotice('');
+    if (!deleteInfo) return setDeleting({ row, count: 0 });
+    try {
+      const { entries } = await api(deleteInfo.usagePath(row));
+      setDeleting({ row, count: entries });
+    } catch (err) {
+      setDeleteError(err.message);
+    }
+  }
+
   async function confirmDelete() {
-    const row = deleting;
+    const { row, count } = deleting;
     setDeleting(null);
     setNotice('');
     setDeleteError('');
     try {
-      await api(`${path}/${row.id}`, { method: 'DELETE' });
+      await api(`${path}/${row.id}${count ? '?withHistory=1' : ''}`, { method: 'DELETE' });
       setNotice(`${row[nameKey]} deleted.`);
       if (editingId === row.id) reset();
       await reload();
@@ -92,7 +107,7 @@ export default function CrudPage({
     render: (row) => (
       <div className="actions">
         <button className="secondary small" onClick={() => startEdit(row)}>Edit</button>
-        <button className="danger-text small" onClick={() => setDeleting(row)}>Delete</button>
+        <button className="danger-text small" onClick={() => askDelete(row)}>Delete</button>
       </div>
     ),
   };
@@ -108,6 +123,9 @@ export default function CrudPage({
         value={search} onChange={(e) => setSearch(e.target.value)} />
     </label>
   );
+  const dialogText = !deleting ? {}
+    : deleting.count && deleteInfo ? deleteInfo.describe(deleting.row, deleting.count)
+      : { title: `Delete ${noun}?`, message: `${deleting.row[nameKey]} will be permanently deleted.` };
   const fieldList = typeof fields === 'function' ? fields(form, editingId) : fields;
 
   return (
@@ -169,8 +187,7 @@ export default function CrudPage({
             : !error && <Loading />}
         </section>
       </div>
-      <ConfirmDialog open={Boolean(deleting)} title={`Delete ${noun}?`}
-        message={deleting ? `${deleting[nameKey]} will be permanently deleted.` : ''}
+      <ConfirmDialog open={Boolean(deleting)} icon="trash" tone="danger" {...dialogText}
         onConfirm={confirmDelete} onCancel={() => setDeleting(null)} />
     </>
   );

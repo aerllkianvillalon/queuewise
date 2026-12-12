@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../../api/api.js';
 import useLoad from '../../api/useLoad.js';
@@ -9,6 +9,8 @@ import PageHeader from '../../components/PageHeader.jsx';
 import CountUp from '../../components/CountUp.jsx';
 import Stat from '../../components/Stat.jsx';
 import Message from '../../components/Message.jsx';
+import Picker from '../../components/Picker.jsx';
+import useBalancedColumns from '../../useBalancedColumns.js';
 
 // The greeting strip. When the student already holds a number, it shows that number and a shortcut.
 function Welcome({ name, active }) {
@@ -41,17 +43,11 @@ export default function TakeNumber() {
   const [serviceId, setServiceId] = useState('');
   const [submitError, setSubmitError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [picking, setPicking] = useState(false);
-  const picker = useRef(null);
+  const optionsBox = useRef(null);
   const estimate = useLoad(counterId && `/queue/estimate/${counterId}`, 10000);
 
-  // The service list opens in a pop-up (a native dialog), so only one counter's services are shown.
-  useEffect(() => {
-    const box = picker.current;
-    if (!box) return;
-    if (picking && !box.open) box.showModal();
-    if (!picking && box.open) box.close();
-  }, [picking]);
+  const counters = (data?.counters || []).filter((c) => c.is_active);
+  useBalancedColumns(optionsBox, counters.length);
 
   if (error) return <Message text={error} />;
   if (!data || (!mine.data && !mine.error)) return <Loading />;
@@ -67,7 +63,6 @@ export default function TakeNumber() {
     );
   }
 
-  const counters = data.counters.filter((c) => c.is_active);
   const services = data.services.filter((s) => s.is_active && String(s.counter_id) === counterId);
 
   async function handleSubmit(event) {
@@ -95,7 +90,7 @@ export default function TakeNumber() {
         <div className="st-steps">
           <fieldset className="st-card">
             <legend><span className="st-step">1</span>Choose a counter</legend>
-            <div className="st-options">
+            <div className="st-options" ref={optionsBox}>
               {counters.map((c) => (
                 <label key={c.id} className="st-option">
                   <input type="radio" name="counter" value={c.id} required
@@ -114,11 +109,9 @@ export default function TakeNumber() {
             {!counterId && <p className="st-hint">Pick a counter first and its services will show here.</p>}
             {counterId && !services.length && <p className="st-hint">This counter has no available services.</p>}
             {counterId && services.length > 0 && (
-              <button type="button" className={service ? 'st-select chosen' : 'st-select'}
-                onClick={() => setPicking(true)} aria-haspopup="dialog">
-                <span>{service ? service.name : 'Choose a service'}</span>
-                <Icon name="chevron" />
-              </button>
+              <Picker placeholder="Choose a service" title="Choose a service" badge={counter?.prefix}
+                subtitle={`${counter?.name} counter · ${services.length} available`}
+                items={services} value={serviceId} onChange={setServiceId} />
             )}
           </fieldset>
         </div>
@@ -138,36 +131,6 @@ export default function TakeNumber() {
         </aside>
       </form>
 
-      <dialog ref={picker} className="st-picker" onClose={() => setPicking(false)}
-        onClick={(e) => { if (e.target === picker.current) setPicking(false); }}
-        aria-labelledby="picker-title">
-        <div className="st-picker-head">
-          <span className="st-letter" aria-hidden="true">{counter?.prefix}</span>
-          <div>
-            <h2 id="picker-title">Choose a service</h2>
-            <p>{counter ? `${counter.name} counter` : ''} · {services.length} available</p>
-          </div>
-          <button type="button" className="st-picker-close" onClick={() => setPicking(false)}
-            aria-label="Close">
-            <Icon name="close" />
-          </button>
-        </div>
-        <ul className="st-pick-list">
-          {services.map((s) => {
-            const selected = String(s.id) === serviceId;
-            return (
-              <li key={s.id}>
-                <button type="button" className={selected ? 'st-pick selected' : 'st-pick'}
-                  aria-pressed={selected}
-                  onClick={() => { setServiceId(String(s.id)); setPicking(false); }}>
-                  <span>{s.name}</span>
-                  <span className="st-pick-mark" aria-hidden="true">{selected && <Icon name="check" />}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </dialog>
       <p className="st-reminder">
         <Icon name="clock" />
         <span><strong>Stay near the counter.</strong> If you miss your turn, staff may skip your number.</span>

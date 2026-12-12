@@ -29,7 +29,6 @@
 - [ ] Reports: All time, Today, Last 7 days and chosen dates give matching results; a start after the end is rejected
 - [ ] CSV download opens in Excel, follows the filters, and shows names with ñ correctly
 - [ ] A password that starts or ends with a space works for registering and logging in
-- [ ] Deleting a staff member who has served students explains to set Status to Blocked
 - [ ] A staff username with spaces or fewer than 3 characters is rejected
 - [ ] The server does not start while JWT_SECRET is still the example text
 - [ ] A second account with the same student number is rejected
@@ -41,7 +40,14 @@
 - [ ] User accounts: a student number or username that is already used is rejected with a clear message
 - [ ] User accounts: the account type cannot be changed when editing
 - [ ] Block a student account: it cannot log in
+- [ ] Delete a student who has queue records: a warning shows the record count, and after confirming the account and its records are gone from User accounts and History
+- [ ] Delete a staff member who served students: the account goes, and the students' records stay in History
 - [ ] Rename a counter: old history keeps the old name
 - [ ] About and Privacy open from the footer, and also work without logging in
 - [ ] The footer is full width at the bottom of every page and its links match the user's role
 - [ ] Take a number: Step 2 stays locked until a counter is chosen, and the pop-up lists only that counter's services
+- [ ] Staff with no assigned counter and several counters: the dashed "Choose a counter" field opens a pop-up; staff with one counter (assigned, or only one active) skip the step
+- [ ] Take a number: the counter buttons stay evenly balanced (2 + 2, or 3 + 3) when zooming in and out
+- [ ] Admin menu shows no scrollbar at 100% zoom
+- [ ] Reports: "Choose dates" shows From, To, the day count and quick picks; the Counter buttons filter the tiles and both charts
+- [ ] Delete, skip and cancel pop-ups show an icon, a title, a message and two buttons

@@ -89,7 +89,7 @@ export default function MyStatus() {
           </button>
         </div>
       )}
-      <ConfirmDialog open={confirming && !serving} title={`Cancel ${entry.code}?`}
+      <ConfirmDialog open={confirming && !serving} title={`Cancel ${entry.code}?`} icon="close" tone="warning"
         message="You will lose your place in line. This cannot be undone."
         cancelLabel="Keep my number" confirmLabel="Cancel number"
         onCancel={() => setConfirming(false)} onConfirm={cancelNumber} />
