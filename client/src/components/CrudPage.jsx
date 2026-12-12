@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api/api.js';
 import useLoad from '../api/useLoad.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
@@ -31,6 +31,12 @@ export default function CrudPage({
   const [deleting, setDeleting] = useState(null);
   const [deleteError, setDeleteError] = useState('');
   const [busy, setBusy] = useState(false);
+  const noticeBox = useRef(null);
+
+  // The message sits under the summary tiles, so bring it into view when it changes.
+  useEffect(() => {
+    if (notice || deleteError) noticeBox.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [notice, deleteError]);
   const formRef = useRef(null);
 
   function reset() {
@@ -136,6 +142,10 @@ export default function CrudPage({
           {summary(data).map((tile) => <Stat key={tile.label} {...tile} />)}
         </div>
       )}
+      <div ref={noticeBox} className="notice-slot">
+        <Message text={error || deleteError} />
+        <Message text={notice} type="success" />
+      </div>
       <div className="split form-first admin-split">
         <form ref={formRef} className={editingId ? 'panel editing admin-form' : 'panel admin-form'} onSubmit={handleSubmit}>
           <h2 className="card-title">
@@ -179,8 +189,6 @@ export default function CrudPage({
               {searchBox}
             </div>
           )}
-          <Message text={error || deleteError} />
-          <Message text={notice} type="success" />
           {data
             ? <DataTable columns={[...columns, actions]} rows={shown} pageSize={10}
                 emptyText={search ? 'Nothing matches your search.' : 'Nothing here yet. Add one using the form.'} />
