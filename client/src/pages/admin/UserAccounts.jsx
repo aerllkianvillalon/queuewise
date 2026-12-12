@@ -1,6 +1,7 @@
 import useLoad from '../../api/useLoad.js';
 import ActiveBadge from '../../components/ActiveBadge.jsx';
 import Avatar from '../../components/Avatar.jsx';
+import CounterChecks from '../../components/CounterChecks.jsx';
 import CrudPage from '../../components/CrudPage.jsx';
 import Loading from '../../components/Loading.jsx';
 import Message from '../../components/Message.jsx';
@@ -12,10 +13,13 @@ export default function UserAccounts() {
   const { data, error } = useLoad('/options');
   if (!data) return error ? <Message text={error} /> : <Loading />;
 
-  const counterName = (id) => data.counters.find((c) => c.id === id)?.name || 'All counters';
+  // No counters chosen means the staff member can work at every counter.
+  const counterNames = (ids) => (ids.length
+    ? ids.map((id) => data.counters.find((c) => c.id === id)?.name).filter(Boolean).join(', ')
+    : 'All counters');
   const details = (r) => (r.role === 'student'
     ? `${r.student_number} · ${r.course} ${r.section}`
-    : counterName(r.counter_id));
+    : counterNames(r.counter_ids));
 
   // The form changes with the account type: students have class details, staff have a counter.
   const fields = (form, editing) => [
@@ -29,9 +33,11 @@ export default function UserAccounts() {
       { name: 'course', label: 'Course', maxLength: 50, placeholder: 'e.g. BSIT' },
       { name: 'section', label: 'Section', maxLength: 20, placeholder: 'e.g. 2A' },
     ] : [
-      { name: 'counter_id', label: 'Assigned counter',
-        options: [{ value: 0, label: 'All counters' },
-          ...data.counters.map((c) => ({ value: c.id, label: c.name }))] },
+      { name: 'counter_ids',
+        custom: (value, onChange) => (
+          <CounterChecks label="Counters" counters={data.counters} value={value} onChange={onChange}
+            hint="Pick one or more counters, or leave on All counters." />
+        ) },
     ]),
     { name: 'password', label: editing ? 'New password' : 'Password', type: 'password', minLength: 8,
       autoComplete: 'new-password',
@@ -70,7 +76,7 @@ export default function UserAccounts() {
       searchText={(r) => `${r.full_name} ${r.username} ${r.role} ${details(r)}`}
       emptyForm={{
         role: 'student', full_name: '', username: '', student_number: '', course: '', section: '',
-        counter_id: '0', password: '', is_active: '1',
+        counter_ids: [], password: '', is_active: '1',
       }}
       fields={fields}
       columns={[

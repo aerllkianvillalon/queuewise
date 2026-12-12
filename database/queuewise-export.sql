@@ -25,13 +25,20 @@ CREATE TABLE users (
   course        VARCHAR(50) NULL, -- students only
   section       VARCHAR(20) NULL, -- students only
   student_number VARCHAR(20) NULL, -- students only, one account each
-  counter_id    INT NULL,          -- staff only: assigned counter (NULL = all counters)
   is_active     BOOLEAN NOT NULL DEFAULT TRUE, -- FALSE = blocked
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_student_number (student_number),
-  CONSTRAINT fk_user_counter FOREIGN KEY (counter_id) REFERENCES counters(id),
   CONSTRAINT chk_student_details
     CHECK (role <> 'student' OR (course IS NOT NULL AND section IS NOT NULL))
+);
+
+-- Staff only: the counters a staff member can work at. No rows = all counters.
+CREATE TABLE staff_counters (
+  user_id    INT NOT NULL,
+  counter_id INT NOT NULL,
+  PRIMARY KEY (user_id, counter_id),
+  CONSTRAINT fk_sc_user    FOREIGN KEY (user_id)    REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_sc_counter FOREIGN KEY (counter_id) REFERENCES counters(id)
 );
 
 CREATE TABLE service_types (
@@ -85,15 +92,18 @@ INSERT INTO counters (id, name, prefix, is_active) VALUES
  (4, 'Clinic', 'H', 1);
 
 -- Data: users
-INSERT INTO users (id, username, password_hash, full_name, role, course, section, student_number, counter_id, is_active, created_at) VALUES
- (1, 'admin', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'System Admin', 'admin', NULL, NULL, NULL, NULL, 1, '2026-12-10 18:40:00'),
- (2, 'staff1', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'Maria Santos', 'staff', NULL, NULL, NULL, 1, 1, '2026-12-10 18:40:00'),
- (3, 'staff2', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'Jose Reyes', 'staff', NULL, NULL, NULL, NULL, 1, '2026-12-10 18:40:00'),
- (4, 'student1', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'Ana Cruz', 'student', 'BSIT', '3A', 'SAMPLE-0001', NULL, 1, '2026-12-10 18:40:00'),
- (5, 'student2', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'Mark Dela Rosa', 'student', 'BSIT', '3A', 'SAMPLE-0002', NULL, 1, '2026-12-10 18:40:00'),
- (6, 'student3', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'Liza Gomez', 'student', 'BSIT', '3B', 'SAMPLE-0003', NULL, 1, '2026-12-10 18:40:00'),
- (7, 'student4', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'Paolo Ramos', 'student', 'BSIT', '2A', 'SAMPLE-0004', NULL, 1, '2026-12-10 18:40:00'),
- (8, 'student5', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'Joy Mendoza', 'student', 'BSIT', '2B', 'SAMPLE-0005', NULL, 1, '2026-12-10 18:40:00');
+INSERT INTO users (id, username, password_hash, full_name, role, course, section, student_number, is_active, created_at) VALUES
+ (1, 'admin', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'System Admin', 'admin', NULL, NULL, NULL, 1, '2026-12-10 18:40:00'),
+ (2, 'staff1', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'Maria Santos', 'staff', NULL, NULL, NULL, 1, '2026-12-10 18:40:00'),
+ (3, 'staff2', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'Jose Reyes', 'staff', NULL, NULL, NULL, 1, '2026-12-10 18:40:00'),
+ (4, 'student1', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'Ana Cruz', 'student', 'BSIT', '3A', 'SAMPLE-0001', 1, '2026-12-10 18:40:00'),
+ (5, 'student2', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'Mark Dela Rosa', 'student', 'BSIT', '3A', 'SAMPLE-0002', 1, '2026-12-10 18:40:00'),
+ (6, 'student3', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'Liza Gomez', 'student', 'BSIT', '3B', 'SAMPLE-0003', 1, '2026-12-10 18:40:00'),
+ (7, 'student4', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'Paolo Ramos', 'student', 'BSIT', '2A', 'SAMPLE-0004', 1, '2026-12-10 18:40:00'),
+ (8, 'student5', '$2b$10$Bk0LHOHz8T4KNTOEgqBxw.YZHko.7VS1vK9oVz/XrcSXcs0Rtf5v.', 'Joy Mendoza', 'student', 'BSIT', '2B', 'SAMPLE-0005', 1, '2026-12-10 18:40:00');
+
+-- Data: staff_counters (staff1 works at the Registrar only; staff2 has no rows, so all counters)
+INSERT INTO staff_counters (user_id, counter_id) VALUES (2, 1);
 
 -- Data: service_types
 INSERT INTO service_types (id, counter_id, name, is_active) VALUES

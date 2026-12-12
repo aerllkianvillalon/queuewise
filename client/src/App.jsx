@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import ServedAlert from './components/ServedAlert.jsx';
 import Footer from './components/Footer.jsx';
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -39,6 +40,7 @@ export default function App() {
       <Navbar />
       <div className={user ? 'content' : undefined}>
         <main>
+          {user?.role === 'student' && <ServedAlert />}
           <Routes>
             <Route path="/login" element={user ? <Navigate to={homeFor(user.role)} replace /> : <Login />} />
             <Route path="/register" element={user ? <Navigate to={homeFor(user.role)} replace /> : <Register />} />

@@ -19,13 +19,20 @@ CREATE TABLE users (
   course        VARCHAR(50) NULL, -- students only
   section       VARCHAR(20) NULL, -- students only
   student_number VARCHAR(20) NULL, -- students only, one account each
-  counter_id    INT NULL,          -- staff only: assigned counter (NULL = all counters)
   is_active     BOOLEAN NOT NULL DEFAULT TRUE, -- FALSE = blocked
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_student_number (student_number),
-  CONSTRAINT fk_user_counter FOREIGN KEY (counter_id) REFERENCES counters(id),
   CONSTRAINT chk_student_details
     CHECK (role <> 'student' OR (course IS NOT NULL AND section IS NOT NULL))
+);
+
+-- Staff only: the counters a staff member can work at. No rows = all counters.
+CREATE TABLE staff_counters (
+  user_id    INT NOT NULL,
+  counter_id INT NOT NULL,
+  PRIMARY KEY (user_id, counter_id),
+  CONSTRAINT fk_sc_user    FOREIGN KEY (user_id)    REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_sc_counter FOREIGN KEY (counter_id) REFERENCES counters(id)
 );
 
 CREATE TABLE service_types (

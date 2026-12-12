@@ -1,7 +1,7 @@
 // Admin CRUD: counters, service types and user accounts (students and staff)
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
-import { pool } from '../config/db.js';
+import { pool, withTransaction } from '../config/db.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { HttpError, toId, toNewPassword, toStudentNumber, toText, toUsername } from '../utils/validate.js';
 
@@ -76,7 +76,24 @@ addCrud('/service-types', {
 const accountRoles = ['student', 'staff'];
 
 // Checks the form for one account type. Role-only columns are cleared for the other type.
+// An empty list means "all counters".
+function readCounterIds(value) {
+  if (value === undefined || value === null || value === '') return [];
+  if (!Array.isArray(value)) throw new HttpError(400, 'Choose counters from the list.');
+  return [...new Set(value.map((id) => toId(id, 'counter')))];
+}
+
+// Replaces the counters of one staff member (no rows = all counters).
+async function saveCounters(db, userId, counterIds) {
+  await db.query('DELETE FROM staff_counters WHERE user_id = ?', [userId]);
+  if (counterIds.length) {
+    await db.query('INSERT INTO staff_counters (user_id, counter_id) VALUES ?',
+      [counterIds.map((counterId) => [userId, counterId])]);
+  }
+}
+
 async function readUser(body, role, isNew) {
+  let counterIds = [];
   const data = {
     username: toUsername(body.username),
     full_name: toText(body.full_name, 'Full name', 100),
@@ -86,10 +103,8 @@ async function readUser(body, role, isNew) {
     data.student_number = toStudentNumber(body.student_number);
     data.course = toText(body.course, 'Course', 50);
     data.section = toText(body.section, 'Section', 20);
-    data.counter_id = null;
   } else {
-    // counter_id 0 means "all counters" in the form.
-    data.counter_id = String(body.counter_id) === '0' ? null : toId(body.counter_id, 'counter');
+    counterIds = readCounterIds(body.counter_ids);
     data.student_number = null;
     data.course = null;
     data.section = null;
@@ -98,7 +113,7 @@ async function readUser(body, role, isNew) {
   if (isNew || body.password) {
     data.password_hash = await bcrypt.hash(toNewPassword(body.password), 10);
   }
-  return data;
+  return { data, counterIds };
 }
 
 function duplicateMessage(error) {
@@ -108,26 +123,40 @@ function duplicateMessage(error) {
     : 'That username is already taken.';
 }
 
+// Turns a database error into a message the admin can act on.
+function friendlyUserError(error) {
+  const message = duplicateMessage(error);
+  if (message) return new HttpError(409, message);
+  if (error.code === 'ER_NO_REFERENCED_ROW_2') return new HttpError(400, 'One of the chosen counters no longer exists.');
+  return error;
+}
+
 router.get('/users', async (req, res) => {
   const [rows] = await pool.query(
-    `SELECT id, username, full_name, role, course, section, student_number,
-            COALESCE(counter_id, 0) AS counter_id, is_active
+    `SELECT id, username, full_name, role, course, section, student_number, is_active
        FROM users WHERE role IN ('student', 'staff') ORDER BY id`
   );
-  res.json(rows);
+  const [links] = await pool.query('SELECT user_id, counter_id FROM staff_counters ORDER BY counter_id');
+  // counter_ids is empty for "all counters" (and for students).
+  res.json(rows.map((row) => ({
+    ...row,
+    counter_ids: links.filter((link) => link.user_id === row.id).map((link) => link.counter_id),
+  })));
 });
 
 router.post('/users', async (req, res) => {
   const role = req.body?.role;
   if (!accountRoles.includes(role)) throw new HttpError(400, 'Choose an account type.');
-  const data = { ...(await readUser(req.body, role, true)), role };
+  const { data, counterIds } = await readUser(req.body, role, true);
   try {
-    const [result] = await pool.query('INSERT INTO users SET ?', [data]);
-    res.status(201).json({ id: result.insertId });
+    const id = await withTransaction(async (db) => {
+      const [result] = await db.query('INSERT INTO users SET ?', [{ ...data, role }]);
+      if (counterIds.length) await saveCounters(db, result.insertId, counterIds);
+      return result.insertId;
+    });
+    res.status(201).json({ id });
   } catch (error) {
-    const message = duplicateMessage(error);
-    if (message) throw new HttpError(409, message);
-    throw error;
+    throw friendlyUserError(error);
   }
 });
 
@@ -138,13 +167,14 @@ router.put('/users/:id', async (req, res) => {
     "SELECT role FROM users WHERE id = ? AND role IN ('student', 'staff')", [id]
   );
   if (!found.length) throw new HttpError(404, 'Account not found.');
-  const data = await readUser(req.body || {}, found[0].role, false);
+  const { data, counterIds } = await readUser(req.body || {}, found[0].role, false);
   try {
-    await pool.query('UPDATE users SET ? WHERE id = ?', [data, id]);
+    await withTransaction(async (db) => {
+      await db.query('UPDATE users SET ? WHERE id = ?', [data, id]);
+      if (found[0].role === 'staff') await saveCounters(db, id, counterIds);
+    });
   } catch (error) {
-    const message = duplicateMessage(error);
-    if (message) throw new HttpError(409, message);
-    throw error;
+    throw friendlyUserError(error);
   }
   res.json({ message: 'Saved.' });
 });

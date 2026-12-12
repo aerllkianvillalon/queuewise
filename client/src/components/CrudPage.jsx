@@ -4,6 +4,7 @@ import useLoad from '../api/useLoad.js';
 import ConfirmDialog from './ConfirmDialog.jsx';
 import DataTable from './DataTable.jsx';
 import FormField from './FormField.jsx';
+import AdminWelcome from './AdminWelcome.jsx';
 import Icon from './Icon.jsx';
 import Loading from './Loading.jsx';
 import Message from './Message.jsx';
@@ -12,6 +13,7 @@ import Stat from './Stat.jsx';
 
 // One reusable list + add/edit/delete screen. Each admin page passes its own props.
 //   nameKey:  the field that names a record (used in messages)
+//   welcome:  true shows the "Hi" strip for the admin (used on the first admin page)
 //   summary:  function(rows) that returns the summary tiles
 //   searchText: function(row) that returns the text the search box looks in
 //   fields:   a list, or a function(form, editingId) that returns the list (for forms that change)
@@ -19,7 +21,7 @@ import Stat from './Stat.jsx';
 //             Asks the server how many queue records an account has before it is deleted.
 //   tabs:     optional { key, options: [[value, label], ...] } for filter buttons above the list
 export default function CrudPage({
-  title, description, noun, path, fields, columns, emptyForm, nameKey, summary, searchText, tabs, deleteInfo,
+  title, description, noun, path, fields, columns, emptyForm, nameKey, summary, searchText, tabs, deleteInfo, welcome,
 }) {
   const { data, error, reload } = useLoad(path);
   const [form, setForm] = useState(emptyForm);
@@ -47,7 +49,9 @@ export default function CrudPage({
 
   function startEdit(row) {
     const values = {};
-    for (const key of Object.keys(emptyForm)) values[key] = String(row[key] ?? '');
+    for (const key of Object.keys(emptyForm)) {
+      values[key] = Array.isArray(row[key]) ? row[key].map(String) : String(row[key] ?? '');
+    }
     setForm(values);
     setEditingId(row.id);
     setFormError('');
@@ -137,6 +141,7 @@ export default function CrudPage({
   return (
     <>
       <PageHeader title={title}>{description}</PageHeader>
+      {welcome && <AdminWelcome />}
       {data && (
         <div className="tiles admin-tiles">
           {summary(data).map((tile) => <Stat key={tile.label} {...tile} />)}
@@ -152,7 +157,9 @@ export default function CrudPage({
             <span className="card-icon"><Icon name={editingId ? 'edit' : 'plus'} /></span>
             {editingId ? `Edit ${noun}` : `Add ${noun}`}
           </h2>
-          {fieldList.map((field) => (
+          {fieldList.map((field) => (field.custom ? (
+            <div key={field.name}>{field.custom(form[field.name], (next) => setForm({ ...form, [field.name]: next }))}</div>
+          ) : (
             <FormField
               key={field.name}
               {...field}
@@ -160,7 +167,7 @@ export default function CrudPage({
               value={form[field.name]}
               onChange={(e) => setForm({ ...form, [field.name]: e.target.value })}
             />
-          ))}
+          )))}
           <div className="actions">
             <button disabled={busy}>{editingId ? 'Save changes' : `Add ${noun}`}</button>
             {editingId && <button type="button" className="secondary" onClick={reset}>Cancel</button>}

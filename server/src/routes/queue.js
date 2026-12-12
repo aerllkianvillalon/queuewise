@@ -95,7 +95,7 @@ router.get('/mine', requireRole('student'), async (req, res) => {
   if (!rows.length) {
     // Tell the student what happened to their latest number today.
     const [last] = await pool.query(
-      `SELECT ticket_code AS code, counter_name, status FROM queue_entries
+      `SELECT id, ticket_code AS code, counter_name, service_name, status FROM queue_entries
         WHERE student_id = ? AND queue_date = CURDATE()
         ORDER BY id DESC LIMIT 1`,
       [req.user.id]

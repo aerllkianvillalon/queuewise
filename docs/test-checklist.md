@@ -46,10 +46,14 @@
 - [ ] About and Privacy open from the footer, and also work without logging in
 - [ ] The footer is full width at the bottom of every page and its links match the user's role
 - [ ] Take a number: Step 2 stays locked until a counter is chosen, and the pop-up lists only that counter's services
-- [ ] Staff with no assigned counter and several counters: the dashed "Choose a counter" field opens a pop-up; staff with one counter (assigned, or only one active) skip the step
+- [ ] Staff with no assigned counter and several counters: the dashed "Choose a counter" field opens a pop-up; staff with exactly one counter see it already chosen and locked
 - [ ] Take a number: the counter buttons stay evenly balanced (2 + 2, or 3 + 3) when zooming in and out
 - [ ] Admin menu shows no scrollbar at 100% zoom
 - [ ] Reports: "Choose dates" shows From, To, the day count and quick picks; the Counter buttons filter the tiles and both charts
 - [ ] Delete, skip and cancel pop-ups show an icon, a title, a message and two buttons
 - [ ] History, User accounts, Counters and Services show 10 rows per page with page numbers; with 10 rows or fewer the page numbers are hidden
 - [ ] Searching, filtering or switching tabs goes back to page 1
+- [ ] Admin edits a staff account: open the dashed Counters field and tick one counter, two counters, or All counters, then Done; the list shows the names; the staff member sees only those counters
+- [ ] A student whose number was served sees "You have been served" on any page, closes it with the X, and it does not come back for that number
+- [ ] Every notice (success and error) has a close button
+- [ ] Admin sees "Hi, name" on the Counters page

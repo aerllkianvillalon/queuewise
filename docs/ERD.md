@@ -5,7 +5,8 @@ erDiagram
     users ||--o{ queue_entries : "takes (student_id)"
     users |o--o{ queue_entries : "handles (served_by)"
     counters ||--o{ service_types : offers
-    counters |o--o{ users : "assigned staff (counter_id)"
+    users ||--o{ staff_counters : "works at"
+    counters ||--o{ staff_counters : "staffed by"
     service_types ||--o{ queue_entries : "requested in"
 
     users {
@@ -17,9 +18,12 @@ erDiagram
         varchar course "students only"
         varchar section "students only"
         varchar student_number UK "students only"
-        int counter_id FK "staff only"
         boolean is_active
         datetime created_at
+    }
+    staff_counters {
+        int user_id PK,FK
+        int counter_id PK,FK "no rows = all counters"
     }
     counters {
         int id PK

@@ -703,3 +703,20 @@ button.pager-btn.next .icon { transform: rotate(-90deg); }
 
 .notice-slot { scroll-margin-top: 1rem; }
 .notice-slot > .message { margin: 0 0 1rem; }
+
+/* Notices with a close button */
+.message { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.message > span { flex: 1; min-width: 0; }
+button.message-close { flex: none; display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; min-height: 0; padding: 0; margin: -.2rem -.3rem 0 0; border: 0; border-radius: 8px; background: transparent; color: inherit; box-shadow: none; opacity: .7; }
+button.message-close:hover { background: #00000014; color: inherit; opacity: 1; }
+button.message-close .icon { width: 1rem; height: 1rem; }
+
+.served-alert { margin: 0 0 1rem; }
+
+/* Staff counters: pick one or more */
+.counter-checks .st-select { margin-top: .1rem; }
+.st-picker-foot { padding: .9rem 1.25rem 1.1rem; border-top: 1px solid var(--line); background: white; }
+.st-picker-foot button { width: 100%; }
+.st-select.locked { cursor: default; }
+.st-select.locked:hover { border-color: var(--primary); }
+.counter-checks .hint { display: block; margin-top: .5rem; margin-bottom: .35rem; }

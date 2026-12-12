@@ -7,9 +7,9 @@ import { closeOldEntries } from '../utils/queue.js';
 const router = Router();
 router.use(requireAuth, requireRole('staff'));
 
-// Staff with an assigned counter can only work at that counter.
+// Staff with assigned counters can only work at those counters (no assigned counters = all).
 function checkCounter(user, counterId) {
-  if (user.counter_id && user.counter_id !== counterId) {
+  if (user.counter_ids.length && !user.counter_ids.includes(counterId)) {
     throw new HttpError(403, 'You are not assigned to this counter.');
   }
 }
