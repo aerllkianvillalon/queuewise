@@ -9,6 +9,7 @@ export default function Counters() {
     <CrudPage
       title="Counters"
       description="The service windows students can queue for."
+      welcome
       noun="counter"
       path="/admin/counters"
       nameKey="name"

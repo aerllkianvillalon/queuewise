@@ -3,7 +3,7 @@ import Icon from './Icon.jsx';
 
 // A dashed "Choose ..." field that opens a pop-up list (a native dialog) with one choice per row.
 //   items: [{ id, name, badge }]   badge is an optional letter shown in the row
-export default function Picker({ placeholder, title, subtitle, badge, items, value, onChange, blankId }) {
+export default function Picker({ placeholder, title, subtitle, badge, items, value, onChange, blankId, locked }) {
   const [open, setOpen] = useState(false);
   const box = useRef(null);
   const chosen = blankId !== undefined && String(value) === String(blankId)
@@ -15,6 +15,16 @@ export default function Picker({ placeholder, title, subtitle, badge, items, val
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
   }, [open]);
+
+  // A locked picker shows the choice but cannot be changed (only one option exists).
+  if (locked && chosen) {
+    return (
+      <div className="st-select chosen locked">
+        <span className="st-select-check" aria-hidden="true"><Icon name="check" /></span>
+        <span className="st-select-name">{chosen.name}</span>
+      </div>
+    );
+  }
 
   return (
     <>

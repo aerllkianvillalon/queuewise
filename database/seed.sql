@@ -18,7 +18,7 @@ INSERT INTO users (id, username, password_hash, full_name, role, course, section
 
 -- Sample student numbers, and staff1 is assigned to the Registrar (staff2 can serve all).
 UPDATE users SET student_number = CONCAT('SAMPLE-000', id - 3) WHERE id BETWEEN 4 AND 8;
-UPDATE users SET counter_id = 1 WHERE id = 2;
+INSERT INTO staff_counters (user_id, counter_id) VALUES (2, 1);
 
 INSERT INTO service_types (id, counter_id, name) VALUES
  (1, 1, 'Transcript request'), (2, 1, 'Enrollment concern'),

@@ -4,14 +4,17 @@ import { pool } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { HttpError, toNewPassword, toStudentNumber, toText, toUsername } from '../utils/validate.js';
 import { createToken } from '../utils/token.js';
+import { counterIdsFor } from '../utils/staffCounters.js';
 
 const router = Router();
 
 // Creates the login token and the user details the app needs.
-function session(user) {
-  const { id, username, full_name, role, counter_id = null } = user;
+async function session(user) {
+  const { id, username, full_name, role } = user;
   const token = createToken(id);
-  return { token, user: { id, username, full_name, role, counter_id } };
+  // counter_ids: the counters a staff member can work at (empty = all counters).
+  const counter_ids = role === 'staff' ? await counterIdsFor(id) : [];
+  return { token, user: { id, username, full_name, role, counter_ids } };
 }
 
 // Anyone can register, but only ever as a student.
@@ -40,7 +43,7 @@ router.post('/register', async (req, res) => {
     throw error;
   }
 
-  res.status(201).json(session({ id: result.insertId, username, full_name: fullName, role: 'student' }));
+  res.status(201).json(await session({ id: result.insertId, username, full_name: fullName, role: 'student' }));
 });
 
 router.post('/login', async (req, res) => {
@@ -59,7 +62,7 @@ router.post('/login', async (req, res) => {
   // Only someone who knows the password is told that the account is blocked.
   if (!user.is_active) throw new HttpError(403, 'This account is blocked. Please see the admin.');
 
-  res.json(session(user));
+  res.json(await session(user));
 });
 
 router.get('/me', requireAuth, (req, res) => res.json(req.user));

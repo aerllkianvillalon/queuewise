@@ -28,8 +28,8 @@ const columns = [
 export default function StaffDashboard() {
   const options = useLoad('/options');
   const { user } = useAuth();
-  const assigned = user.counter_id; // empty means this staff member can use any counter
-  const [counterId, setCounterId] = useState(assigned ? String(assigned) : '');
+  const assigned = user.counter_ids || []; // empty means this staff member can use any counter
+  const [counterId, setCounterId] = useState(assigned.length === 1 ? String(assigned[0]) : '');
   const queue = useLoad(counterId && `/staff/counters/${counterId}/queue`, 5000);
   const [actionError, setActionError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -53,16 +53,16 @@ export default function StaffDashboard() {
 
   const waiting = rows.filter((row) => row.status === 'waiting');
 
-  const counters = (options.data?.counters || []).filter((c) => !assigned || c.id === assigned);
+  const counters = (options.data?.counters || []).filter((c) => !assigned.length || assigned.includes(c.id));
   const counter = counters.find((c) => String(c.id) === counterId);
   const first = user.full_name.split(' ')[0];
-  // With only one counter to choose from, pick it automatically and skip the step.
+  // With only one counter to choose from, it is picked automatically (and shown, locked).
   const onlyOne = counters.length === 1;
   useEffect(() => {
     if (onlyOne && !counterId) setCounterId(String(counters[0].id));
   }, [onlyOne, counterId, counters]);
   const intro = !counterId
-    ? (assigned || onlyOne ? 'Loading your counter…' : 'Choose your counter to see its line.')
+    ? (onlyOne ? 'Loading your counter…' : 'Choose your counter to see its line.')
     : !queue.data ? 'Loading the line…'
       : `${counter?.name || 'Your'} counter: ${waiting.length ? `${waiting.length} waiting` : 'no one is waiting'}${current ? `, ${current.code} is being served.` : '.'}`;
 
@@ -79,11 +79,12 @@ export default function StaffDashboard() {
           <p>{intro}</p>
         </div>
       </section>
-      {/* A staff member with a fixed counter goes straight to their line. Others pick a counter. */}
-      {!assigned && !onlyOne && (
+      {/* Everyone sees this step. With only one counter it is already chosen and locked. */}
+      {counters.length > 0 && (
         <fieldset className="st-card staff-counter" disabled={busy}>
-          <legend><span className="st-step">1</span>Choose your counter</legend>
+          <legend><span className="st-step">1</span>{onlyOne ? 'Your counter' : 'Choose your counter'}</legend>
           <Picker placeholder="Choose a counter" title="Choose your counter" badge={counter?.prefix}
+            locked={onlyOne}
             subtitle={`${counters.length} available`}
             items={counters.map((c) => ({ id: c.id, name: c.name, badge: c.prefix }))}
             value={counterId} onChange={(id) => { setCounterId(id); setActionError(''); }} />

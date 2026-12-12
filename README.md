@@ -36,7 +36,7 @@ so staff compare the number with the school ID at the counter.
 Admins can also add, edit, block and delete student and staff accounts (User accounts), and set a new
 password for anyone who forgot theirs.
 Deleting a student who has queue records also deletes those records, after a warning. Deleting a staff
-account keeps the records, because they belong to the students. Each staff account can be assigned to a counter or to all counters.
+account keeps the records, because they belong to the students. Each staff account can be assigned to one counter, several counters, or all counters (stored in the `staff_counters` table; no rows means all). A student gets a "You have been served" alert on any page when their number is done, and every notice in the app has a close button.
 
 ## More features
 - Students can cancel a waiting number, see the number being served and see if their number was skipped.

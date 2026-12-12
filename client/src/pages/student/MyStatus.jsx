@@ -41,10 +41,7 @@ export default function MyStatus() {
         <h1>No active number</h1>
         <Message text={notice} type="success" />
         {data.last?.status === 'skipped' && (
-          <p className="message error" role="alert">
-            Your number {data.last.code} at {data.last.counter_name} was skipped.
-            Ask at the counter, or take a new number.
-          </p>
+          <Message text={`Your number ${data.last.code} at ${data.last.counter_name} was skipped. Ask at the counter, or take a new number.`} />
         )}
         {data.last?.status === 'served' && (
           <p>Your number {data.last.code} at {data.last.counter_name} was served.</p>
