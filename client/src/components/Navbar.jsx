@@ -4,6 +4,14 @@ import { useAuth } from '../context/AuthContext.jsx';
 import Avatar from './Avatar.jsx';
 import Icon from './Icon.jsx';
 
+const sectionLabel = { student: 'Actions', staff: 'Queue', admin: 'Manage' };
+
+const helpText = {
+  student: 'Ask the staff at the counter.',
+  staff: 'Ask an administrator.',
+  admin: 'Check the README for setup and run steps.',
+};
+
 const links = {
   student: [['/take', 'Take a number', 'ticket'], ['/status', 'My status', 'clock']],
   staff: [['/staff', 'Dashboard', 'window'], ['/history', 'History', 'list']],
@@ -36,22 +44,26 @@ export default function Navbar() {
 
   return (
     <header className={collapsed ? 'sidebar collapsed' : 'sidebar'}>
-      <div className="sidebar-top">
-        <div className="brand"><span aria-hidden="true">Q</span><b>QueueWise</b></div>
-        <button className="menu-button" onClick={toggle} aria-expanded={!collapsed}
-          aria-controls="side-menu" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
-          <Icon name="menu" />
-        </button>
+      <div className="sidebar-head">
+        <div className="sidebar-top">
+          <div className="brand"><span aria-hidden="true">Q</span><b>QueueWise</b></div>
+          <button className="menu-button" onClick={toggle} aria-expanded={!collapsed}
+            aria-controls="side-menu" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+            <Icon name="menu" />
+          </button>
+        </div>
       </div>
 
       <div className="menu" id="side-menu">
         <nav aria-label="Main">
+          <p className="nav-label">{sectionLabel[user.role]}</p>
           {links[user.role].map(([to, label, icon]) => (
             <NavLink key={to} to={to} title={label}>
               <Icon name={icon} /><span className="label">{label}</span>
             </NavLink>
           ))}
         </nav>
+        <p className="nav-note"><strong>Need help?</strong> {helpText[user.role]}</p>
         <div className="account">
           <div className="who">
             <Avatar name={user.full_name} />
