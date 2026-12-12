@@ -23,7 +23,7 @@ const chartOptions = (yLabel) => ({
   },
 });
 
-const ranges = [['all', 'All time'], ['today', 'Today'], ['week', 'Last 7 days'], ['custom', 'Choose dates']];
+const ranges = [['all', 'All time', 'chart'], ['today', 'Today', 'clock'], ['week', 'Last 7 days', 'hourglass'], ['custom', 'Choose dates', 'calendar']];
 
 export default function Reports() {
   const [range, setRange] = useState('all');
@@ -47,20 +47,23 @@ export default function Reports() {
   const filterBar = (
     <>
       <PageHeader title="Reports">{description}</PageHeader>
-      <div className="panel range-bar">
-        <span className="range-label">Period</span>
-        <div className="range-buttons" role="group" aria-label="Report period">
-          {ranges.map(([value, label]) => (
-            <button key={value} type="button" aria-pressed={range === value}
-              className={range === value ? '' : 'secondary'} onClick={() => setRange(value)}>
-              {label}
+      <div className="panel period-card">
+        <h2 className="card-title">
+          <span className="card-icon"><Icon name="calendar" /></span>Report period
+        </h2>
+        <div className="segmented" role="group" aria-label="Report period">
+          {ranges.map(([value, label, icon]) => (
+            <button key={value} type="button" className="seg" aria-pressed={range === value}
+              onClick={() => setRange(value)}>
+              <Icon name={icon} />{label}
             </button>
           ))}
         </div>
         {range === 'custom' && (
-          <div className="filters">
+          <div className="period-dates">
             <FormField label="From" type="date" value={custom.from}
               onChange={(e) => setCustom({ ...custom, from: e.target.value })} />
+            <span className="period-arrow" aria-hidden="true"><Icon name="chevron" /></span>
             <FormField label="To" type="date" value={custom.to}
               onChange={(e) => setCustom({ ...custom, to: e.target.value })} />
           </div>
