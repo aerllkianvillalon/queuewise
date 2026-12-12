@@ -609,6 +609,7 @@ dialog:not(.st-picker) { width: min(34rem, calc(100vw - 2rem)); }
 .st-select-check { display: grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--primary); color: white; }
 .st-select-check .icon { width: .95rem; height: .95rem; color: white; }
 .st-select-name { flex: 1; min-width: 0; text-align: left; }
+.counter-checks .st-select-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-select-change { flex: none; color: var(--primary); font-size: .88rem; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .st-letter.small { width: 2rem; height: 2rem; border-radius: 8px; font-size: .95rem; }
 .st-pick-name { flex: 1; min-width: 0; text-align: left; }
