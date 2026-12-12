@@ -12,7 +12,7 @@ import MyStatus from './pages/student/MyStatus.jsx';
 import StaffDashboard from './pages/staff/StaffDashboard.jsx';
 import Counters from './pages/admin/Counters.jsx';
 import ServiceTypes from './pages/admin/ServiceTypes.jsx';
-import StaffAccounts from './pages/admin/StaffAccounts.jsx';
+import UserAccounts from './pages/admin/UserAccounts.jsx';
 import History from './pages/admin/History.jsx';
 import Reports from './pages/admin/Reports.jsx';
 
@@ -22,7 +22,7 @@ const pages = [
   { path: '/staff', roles: ['staff'], element: <StaffDashboard /> },
   { path: '/admin/counters', roles: ['admin'], element: <Counters /> },
   { path: '/admin/services', roles: ['admin'], element: <ServiceTypes /> },
-  { path: '/admin/staff', roles: ['admin'], element: <StaffAccounts /> },
+  { path: '/admin/accounts', roles: ['admin'], element: <UserAccounts /> },
   { path: '/admin/reports', roles: ['admin'], element: <Reports /> },
   { path: '/history', roles: ['staff', 'admin'], element: <History /> },
 ];

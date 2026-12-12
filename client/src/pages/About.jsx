@@ -9,7 +9,7 @@ export default function About() {
         <p>
           Students take a number for a service and see their position in line and how long they are
           likely to wait. Staff call, serve and skip numbers at their counter. Administrators set up
-          the counters, services and staff accounts, and look back at history and reports.
+          the counters, services and user accounts, and look back at history and reports.
         </p>
       </section>
       <section>
@@ -25,7 +25,7 @@ export default function About() {
         <h2>For staff and administrators</h2>
         <ul>
           <li>Staff see the line for their counter, call the next number, mark it served or skip it.</li>
-          <li>Administrators manage counters, service types and staff accounts.</li>
+          <li>Administrators manage counters, service types and user accounts.</li>
           <li>History can be filtered and exported, and reports show charts of how busy each counter was.</li>
         </ul>
       </section>

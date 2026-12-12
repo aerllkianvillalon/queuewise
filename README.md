@@ -1,7 +1,7 @@
 # QueueWise (Campus Service Queue Manager)
 
 Students take a queue number and see their position and estimated wait. Staff call and serve.
-Admins manage counters, service types and staff, and view reports.
+Admins manage counters, service types and user accounts (students and staff), and view reports.
 
 ## Members
 - Aerll Kian Villalon (leader), @aerllkianvillalon
@@ -31,12 +31,13 @@ Node.js 22 (LTS) and MySQL 8.
 Students register on the login page (full name, student number, course, section, username, password).
 Each student number can have only one account. The app cannot check numbers against school records,
 so staff compare the number with the school ID at the counter.
-Staff accounts are made by the admin, who can assign each one to a counter or to all counters.
+Admins can also add, edit, block and delete student and staff accounts (User accounts), and set a new
+password for anyone who forgot theirs. Each staff account can be assigned to a counter or to all counters.
 
 ## More features
 - Students can cancel a waiting number, see the number being served and see if their number was skipped.
   A login lasts up to 8 hours.
-- Admins can block or unblock staff accounts (Staff, Status).
+- Admins can block or unblock student and staff accounts (User accounts, Status).
 - Staff and history views show the student's current name, course, section and student number.
 - Past records keep the ticket code, counter name and service name used at that time.
 - Reports can be filtered by date. History can be downloaded as a CSV file.

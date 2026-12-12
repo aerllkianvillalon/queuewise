@@ -19,7 +19,7 @@ const links = {
   admin: [
     ['/admin/counters', 'Counters', 'window'],
     ['/admin/services', 'Services', 'tag'],
-    ['/admin/staff', 'Staff', 'people'],
+    ['/admin/accounts', 'User accounts', 'people', 'Accounts'],
     ['/history', 'History', 'list'],
     ['/admin/reports', 'Reports', 'chart'],
   ],
@@ -58,9 +58,11 @@ export default function Navbar() {
       <div className="menu" id="side-menu">
         <nav aria-label="Main">
           <p className="nav-label">{sectionLabel[user.role]}</p>
-          {links[user.role].map(([to, label, icon]) => (
-            <NavLink key={to} to={to} title={label}>
-              <Icon name={icon} /><span className="label">{label}</span>
+          {links[user.role].map(([to, label, icon, short]) => (
+            <NavLink key={to} to={to} title={label} className={short ? 'has-short' : undefined}>
+              <Icon name={icon} />
+              <span className="label label-full">{label}</span>
+              {short && <span className="label-short">{short}</span>}
             </NavLink>
           ))}
         </nav>

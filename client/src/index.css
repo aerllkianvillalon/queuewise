@@ -613,6 +613,29 @@ tbody tr { transition: background-color .15s; }
 .period-dates .field { flex: 0 1 220px; margin: 0; }
 .period-arrow { display: grid; place-items: center; height: 2.6rem; color: var(--muted); }
 .period-card .message { margin-top: 1rem; }
+
+.tab-row { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 1.25rem 1rem; padding: .3rem; width: fit-content; border-radius: 12px; background: #e9f1ee; }
+.tab-row .seg { padding: .45rem .9rem; }
+@media (max-width: 700px) { .segmented { grid-template-columns: repeat(2, minmax(0, 1fr)); } .period-arrow { display: none; } .period-dates .field { flex: 1 1 100%; } }
+
+/* Account type badges */
+.badge.type-student { background: #dff1ec; color: #0a423d; }
+.badge.type-staff { background: #fff0c9; color: #6b4a00; }
+
+/* Menu label: full name in the sidebar, short name in the phone menu */
+.label-short { display: none; }
+@media (max-width: 860px) {
+  .has-short .label-full { display: none; }
+  .has-short .label-short { display: block; }
+}
+.person .sub { display: block; margin-top: .1rem; color: var(--muted); font-size: .8rem; font-weight: 500; }
+.period-arrow .icon { transform: rotate(-90deg); }
+.card-table { overflow-x: auto; }
+.admin-tiles .stat strong { overflow-wrap: anywhere; }
+@media (max-width: 700px) { .admin-tiles .stat strong { font-size: 1.35rem; } .segmented .seg { padding-inline: .4rem; font-size: .88rem; } }
+th, td { padding-inline: 1rem; }
+.person { white-space: nowrap; }
+.sub { display: block; margin-top: .1rem; color: var(--muted); font-size: .8rem; font-weight: 500; }
 @media (max-width: 700px) { .segmented { grid-template-columns: repeat(2, minmax(0, 1fr)); } .period-arrow { display: none; } .period-dates .field { flex: 1 1 100%; } }
 
 
