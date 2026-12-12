@@ -100,6 +100,14 @@ export default function CrudPage({
   const shown = (data || []).filter((row) =>
     (!tabs || !tab || row[tabs.key] === tab)
     && searchText(row).toLowerCase().includes(search.trim().toLowerCase()));
+  const searchBox = (
+    <label className="search">
+      <Icon name="search" />
+      <input type="search" placeholder={`Search ${title.toLowerCase()}`}
+        aria-label={`Search ${title.toLowerCase()}`}
+        value={search} onChange={(e) => setSearch(e.target.value)} />
+    </label>
+  );
   const fieldList = typeof fields === 'function' ? fields(form, editingId) : fields;
 
   return (
@@ -133,14 +141,11 @@ export default function CrudPage({
         </form>
         <section className="card-table">
           <div className="toolbar">
-            <h2>All {title.toLowerCase()}</h2>
-            <label className="search">
-              <Icon name="search" />
-              <input type="search" placeholder={`Search ${title.toLowerCase()}`}
-                aria-label={`Search ${title.toLowerCase()}`}
-                value={search} onChange={(e) => setSearch(e.target.value)} />
-            </label>
-            {data && <span className="muted">{shown.length} of {data.length}</span>}
+            <div className="toolbar-title">
+              <h2>All {title.toLowerCase()}</h2>
+              {data && <span className="count-pill">{shown.length} of {data.length}</span>}
+            </div>
+            {!tabs && searchBox}
           </div>
           {tabs && data && (
             <div className="tab-row" role="group" aria-label={`Show ${title.toLowerCase()}`}>
@@ -153,6 +158,7 @@ export default function CrudPage({
                   </span>
                 </button>
               ))}
+              {searchBox}
             </div>
           )}
           <Message text={error || deleteError} />

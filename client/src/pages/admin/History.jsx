@@ -67,7 +67,7 @@ export default function History() {
       <div className="panel filter-card">
         <h2 className="card-title"><span className="card-icon"><Icon name="filter" /></span>Filters</h2>
         <div className="filters">
-        <FormField label="Counter" placeholder="All" value={filters.counterId}
+          <FormField label="Counter" placeholder="All" value={filters.counterId}
           options={(options.data?.counters || []).map((c) => ({ value: c.id, label: c.name }))}
           onChange={change('counterId')} />
         <FormField label="Date" type="date" value={filters.date} onChange={change('date')} />
@@ -82,8 +82,10 @@ export default function History() {
       <Message text={error || options.error || exportError} />
       <section className="card-table">
         <div className="toolbar">
-          <h2>Records</h2>
-          {data && <span className="muted">{data.length} shown (newest 200 at most)</span>}
+          <div className="toolbar-title">
+            <h2>Records</h2>
+            {data && <span className="count-pill" title="The newest 200 records at most">{data.length} shown</span>}
+          </div>
           <button className="small" disabled={exporting || !data?.length} onClick={exportCsv}>
             <Icon name="download" />{exporting ? 'Preparing…' : 'Download CSV'}
           </button>

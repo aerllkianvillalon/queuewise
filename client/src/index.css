@@ -604,3 +604,23 @@ th, td { padding-inline: 1rem; }
 .person { white-space: nowrap; }
 .sub { display: block; margin-top: .1rem; color: var(--muted); font-size: .8rem; font-weight: 500; }
 
+
+/* Toolbar title and count */
+.toolbar-title { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.count-pill { padding: .2rem .7rem; border-radius: 99px; background: #e1f0ec; color: var(--primary); font-size: .8rem; font-weight: 800; white-space: nowrap; }
+
+/* Account list tabs: underlined, with counts */
+.tab-row { display: flex; gap: 1.6rem; margin: 0; padding: 0 1.25rem; width: auto; border-radius: 0; border-bottom: 1px solid var(--line); background: transparent; overflow-x: auto; }
+.tab-row .seg { flex: none; gap: .55rem; padding: .85rem .1rem; border-radius: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: transparent; box-shadow: none; }
+.tab-row .seg:hover { background: transparent; color: var(--ink); }
+.tab-row .seg[aria-pressed="true"] { background: transparent; box-shadow: none; color: var(--primary); border-bottom-color: var(--primary); }
+.tab-row .seg[aria-pressed="true"] .seg-count { background: var(--primary); color: white; }
+
+/* History filters: every field and the button share one height */
+.filter-card .filters { align-items: flex-end; }
+.filter-card .field input, .filter-card .field select { box-sizing: border-box; height: 2.9rem; padding-block: 0; }
+.filter-card .filters > button { box-sizing: border-box; height: 2.9rem; padding-block: 0; }
+
+/* Search box beside the tabs */
+.tab-row .search { flex: 0 1 280px; margin: .45rem 0 .45rem auto; align-self: center; }
+@media (max-width: 700px) { .tab-row { flex-wrap: wrap; row-gap: 0; } .tab-row .search { flex: 1 1 100%; margin: .6rem 0 .8rem; order: 2; } }
