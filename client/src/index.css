@@ -139,20 +139,6 @@ dialog { width: min(400px, calc(100vw - 2rem)); padding: 1.5rem; border: 0; bord
 dialog::backdrop { background: #0a423d99; }
 
 /* Choice tiles */
-.choices { border: 0; padding: 0; margin: 0 0 1.25rem; min-width: 0; }
-.choices legend { font-weight: 700; margin-bottom: .6rem; padding: 0; }
-.choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: .65rem; }
-.choice { position: relative; display: flex; align-items: center; gap: .7rem; min-height: 3.6rem; padding: .7rem .85rem; background: white; border: 2px solid var(--line); border-radius: 12px; font-weight: 700; cursor: pointer; transition: border-color .15s, background-color .15s; }
-.choice:hover { border-color: var(--primary); }
-.choice input { position: absolute; opacity: 0; }
-.choice-mark { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 8px; background: var(--bg); font-weight: 800; }
-.choice:has(input:checked) { border-color: var(--primary); background: #e3f1ee; }
-.choice:has(input:checked) .choice-mark { background: var(--ticket); }
-.choice:has(input:focus-visible) { outline: 3px solid #2f80ed; outline-offset: 2px; }
-.choices:disabled .choice { cursor: default; opacity: .6; }
-.choices.large .choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.large .choice { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 8.25rem; padding: 1rem; font-size: 1.15rem; }
-.large .choice-mark { width: 3.5rem; height: 3.5rem; font-size: 1.9rem; }
 
 /* Dark teal board */
 .board { padding: 1.5rem; border-radius: 14px; color: white; background: var(--primary-dark) radial-gradient(#ffffff17 1px, transparent 1.5px) 0 0 / 18px 18px; box-shadow: var(--shadow); }
@@ -272,9 +258,6 @@ body:has(.login) main { padding: 0; }
 .cancel-row { text-align: center; margin-top: 1rem; }
 
 /* Report period */
-.range-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
-.range-bar .filters { margin-top: 1rem; }
-.range-bar .filters .field { flex: 0 1 220px; }
 
 /* Dates and times stay on one line */
 @media (min-width: 641px) {
@@ -289,7 +272,6 @@ body:has(.login) main { padding: 0; }
 .field input:hover, .field select:hover { border-color: var(--primary); }
 .check { display: flex; align-items: center; gap: .55rem; margin: -.25rem 0 .5rem; cursor: pointer; }
 .check input { width: 1.1rem; height: 1.1rem; accent-color: var(--primary); }
-.big-chip { width: auto; height: auto; padding: .5rem 1.25rem; margin-bottom: 1rem; font-size: 2rem; }
 .panel.empty h2:last-child { margin: 0; }
 .split > .panel.empty { align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 .loading { display: flex; justify-content: center; align-items: center; gap: .65rem; padding: 2rem; margin: 0; color: var(--muted); }
@@ -355,15 +337,13 @@ fieldset.st-card legend + * { clear: both; }
 .st-locked legend { color: var(--muted); }
 .st-locked .st-step { background: var(--line); color: var(--muted); }
 .st-locked .st-hint { border-color: #c4d2cf; color: #7a8d90; }
-.st-muted { color: var(--muted); }
-.st-eyebrow { margin: 0; font-size: .85rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 
 .st-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.5rem; align-items: start; }
 .st-steps { display: grid; gap: 1.25rem; min-width: 0; }
 .st-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .75rem; }
 .st-option { position: relative; display: flex; align-items: center; gap: .85rem; padding: .85rem 1rem; border: 2px solid var(--line); border-radius: 12px; background: white; font-weight: 700; cursor: pointer; transition: border-color .15s, background-color .15s; }
 .st-option:hover { border-color: var(--primary); }
-.st-option input, .st-row input { position: absolute; opacity: 0; }
+.st-option input { position: absolute; opacity: 0; }
 .st-letter { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 10px; background: var(--bg); color: var(--primary-dark); font-size: 1.15rem; font-weight: 800; }
 .st-option-name { flex: 1; min-width: 0; }
 .st-tick { display: none; flex: none; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--primary); color: white; }
@@ -371,17 +351,7 @@ fieldset.st-card legend + * { clear: both; }
 .st-option:has(input:checked) { border-color: var(--primary); background: #eaf4f1; }
 .st-option:has(input:checked) .st-letter { background: var(--ticket); color: var(--ink); }
 .st-option:has(input:checked) .st-tick { display: grid; }
-.st-list { display: grid; gap: .6rem; }
-.st-row { position: relative; display: flex; align-items: center; gap: .85rem; padding: .85rem 1rem; border: 2px solid var(--line); border-radius: 12px; background: white; font-weight: 600; cursor: pointer; }
-.st-row:hover { border-color: var(--primary); }
-.st-radio { flex: none; width: 1.3rem; height: 1.3rem; border: 2px solid #8fa8a3; border-radius: 50%; background: white; }
-.st-row:has(input:checked) { border-color: var(--primary); background: #eaf4f1; }
-.st-row:has(input:checked) .st-radio { border-color: var(--primary); background: radial-gradient(var(--primary) 45%, white 50%); }
-.st-option:has(input:focus-visible), .st-row:has(input:focus-visible) { outline: 3px solid #2f80ed; outline-offset: 2px; }
-
-
-
-
+.st-option:has(input:focus-visible) { outline: 3px solid #2f80ed; outline-offset: 2px; }
 
 /* Service pop-up */
 .st-select { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; padding: .9rem 1rem; border: 2px solid var(--line); border-radius: 12px; background: white; color: var(--muted); font-weight: 600; text-align: left; }
@@ -489,13 +459,11 @@ button.logout:focus:not(:focus-visible) { outline: none; }
 }
 @media (max-width: 700px) { .st-tips ul { grid-template-columns: minmax(0, 1fr); } }
 
-/* Logo tagline (on its own line) and Log out outline */
-.tagline { display: block; margin: .55rem 0 0 .1rem; color: #9fc2bc; font-size: .75rem; font-weight: 500; white-space: nowrap; overflow: hidden; max-height: 1.5rem; transition: max-height .3s ease, opacity .2s ease, margin .3s ease; }
+/* Sidebar header divider and Log out outline */
 @media (min-width: 861px) {
   .sidebar-head { padding-bottom: 1.1rem; border-bottom: 1px solid #ffffff26; }
-  .sidebar.collapsed .tagline { max-height: 0; opacity: 0; margin: 0; }
 }
-@media (max-width: 860px) { .sidebar-head { display: contents; } .tagline { display: none; } }
+@media (max-width: 860px) { .sidebar-head { display: contents; } }
 .sidebar:not(.collapsed) button.logout { border: 1px solid #ffffff4d; }
 .sidebar:not(.collapsed) button.logout:hover, .sidebar:not(.collapsed) button.logout:active { border-color: #ffffff80; }
 
@@ -505,7 +473,6 @@ body { background: linear-gradient(160deg, #dcefea 0%, #eef5f1 42%, #f9f6e8 100%
 
 /* Welcome strip: number shortcut */
 .st-mine { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.st-mine-code { padding: .35rem 1rem; border-radius: 10px; background: var(--primary-dark); color: var(--ticket); font-size: 1.6rem; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 .st-mine .button { margin: 0; }
 
 /* Short note under the menu: what this page can do for you */
@@ -636,7 +603,4 @@ tbody tr { transition: background-color .15s; }
 th, td { padding-inline: 1rem; }
 .person { white-space: nowrap; }
 .sub { display: block; margin-top: .1rem; color: var(--muted); font-size: .8rem; font-weight: 500; }
-@media (max-width: 700px) { .segmented { grid-template-columns: repeat(2, minmax(0, 1fr)); } .period-arrow { display: none; } .period-dates .field { flex: 1 1 100%; } }
 
-
-.period-arrow .icon { transform: rotate(-90deg); }
