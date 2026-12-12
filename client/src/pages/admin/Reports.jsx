@@ -118,7 +118,7 @@ export default function Reports() {
           </div>
         )}
         <div className="report-row">
-          <Picker blankId="all" placeholder="All counters" title="Choose a counter"
+          <Picker title="Choose a counter"
             subtitle={`${counters.length} available`}
             items={[{ id: 'all', name: 'All counters' }, ...counters.map((c) => ({ id: c.id, name: c.name, badge: c.prefix }))]}
             value={counterId || 'all'}
