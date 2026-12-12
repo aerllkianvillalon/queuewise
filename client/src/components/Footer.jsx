@@ -6,7 +6,7 @@ import Brand from './Brand.jsx';
 const linksFor = {
   student: [['/take', 'Take a number'], ['/status', 'My status']],
   staff: [['/staff', 'Dashboard'], ['/history', 'History']],
-  admin: [['/admin/counters', 'Counters'], ['/admin/services', 'Services'], ['/admin/staff', 'Staff accounts'],
+  admin: [['/admin/counters', 'Counters'], ['/admin/services', 'Services'], ['/admin/accounts', 'User accounts'],
     ['/history', 'History'], ['/admin/reports', 'Reports']],
   guest: [['/login', 'Log in'], ['/register', 'Register']],
 };

@@ -13,7 +13,7 @@ export function toId(value, label = 'id') {
   return number;
 }
 
-// Account rules, shared by registration, staff accounts and password change.
+// Account rules, shared by registration, user accounts and password change.
 export function toUsername(value) {
   const username = toText(value, 'Username', 50);
   if (!/^[A-Za-z0-9._-]{3,50}$/.test(username)) {

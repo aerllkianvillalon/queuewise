@@ -14,8 +14,10 @@ import Stat from './Stat.jsx';
 //   nameKey:  the field that names a record (used in messages)
 //   summary:  function(rows) that returns the summary tiles
 //   searchText: function(row) that returns the text the search box looks in
+//   fields:   a list, or a function(form, editingId) that returns the list (for forms that change)
+//   tabs:     optional { key, options: [[value, label], ...] } for filter buttons above the list
 export default function CrudPage({
-  title, description, noun, path, fields, columns, emptyForm, nameKey, summary, searchText,
+  title, description, noun, path, fields, columns, emptyForm, nameKey, summary, searchText, tabs,
 }) {
   const { data, error, reload } = useLoad(path);
   const [form, setForm] = useState(emptyForm);
@@ -23,6 +25,7 @@ export default function CrudPage({
   const [formError, setFormError] = useState('');
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
+  const [tab, setTab] = useState('');
   const [deleting, setDeleting] = useState(null);
   const [deleteError, setDeleteError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -95,7 +98,9 @@ export default function CrudPage({
   };
 
   const shown = (data || []).filter((row) =>
-    searchText(row).toLowerCase().includes(search.trim().toLowerCase()));
+    (!tabs || !tab || row[tabs.key] === tab)
+    && searchText(row).toLowerCase().includes(search.trim().toLowerCase()));
+  const fieldList = typeof fields === 'function' ? fields(form, editingId) : fields;
 
   return (
     <>
@@ -111,7 +116,7 @@ export default function CrudPage({
             <span className="card-icon"><Icon name={editingId ? 'edit' : 'plus'} /></span>
             {editingId ? `Edit ${noun}` : `Add ${noun}`}
           </h2>
-          {fields.map((field) => (
+          {fieldList.map((field) => (
             <FormField
               key={field.name}
               {...field}
@@ -137,6 +142,19 @@ export default function CrudPage({
             </label>
             {data && <span className="muted">{shown.length} of {data.length}</span>}
           </div>
+          {tabs && data && (
+            <div className="tab-row" role="group" aria-label={`Show ${title.toLowerCase()}`}>
+              {tabs.options.map(([value, label]) => (
+                <button key={value} type="button" className="seg" aria-pressed={tab === value}
+                  onClick={() => setTab(value)}>
+                  {label}
+                  <span className="seg-count">
+                    {value ? data.filter((r) => r[tabs.key] === value).length : data.length}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
           <Message text={error || deleteError} />
           <Message text={notice} type="success" />
           {data

@@ -9,7 +9,7 @@
 - [ ] Staff: call next, then mark served; call next, then skip
 - [ ] Call next with nobody waiting is not possible
 - [ ] The student status page updates within 5 seconds
-- [ ] Admin: add, edit, delete a counter, service type and staff account
+- [ ] Admin: add, edit, delete a counter, service type and staff account (User accounts)
 - [ ] Deleting a counter that is in use shows a clear message
 - [ ] History filters work by counter, date and status, alone and together
 - [ ] Both charts show data
@@ -36,4 +36,9 @@
 - [ ] Skipped student sees a message on My status
 - [ ] staff1 sees only the Registrar; staff2 sees all counters
 - [ ] Block a staff account: it cannot log in
+- [ ] User accounts: edit a student's name, student number, course and section; the staff and history views show the new details
+- [ ] User accounts: set a new password for a student; the student can log in with it and not with the old one
+- [ ] User accounts: a student number or username that is already used is rejected with a clear message
+- [ ] User accounts: the account type cannot be changed when editing
+- [ ] Block a student account: it cannot log in
 - [ ] Rename a counter: old history keeps the old name

@@ -26,6 +26,7 @@ export default function Privacy() {
         <ul>
           <li>You can see your own number and status.</li>
           <li>Staff see the line for their counter, including the names of the students in it.</li>
+          <li>Administrators can edit student and staff account details, block accounts and set a new password.</li>
           <li>Staff and administrators can see queue history, which includes student name, student number, course and section.</li>
         </ul>
       </section>
@@ -33,8 +34,8 @@ export default function Privacy() {
         <h2>Signing in</h2>
         <p>
           Your session lasts 8 hours, then you sign in again. Student numbers are not checked against
-          the school's records, so use your real one. QueueWise has no password reset yet, so ask an
-          administrator if you forget your password.
+          the school's records, so use your real one. If you forget your password, ask an
+          administrator to set a new one.
         </p>
       </section>
       <section>
