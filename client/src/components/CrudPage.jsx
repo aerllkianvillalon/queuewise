@@ -101,13 +101,16 @@ export default function CrudPage({
     <>
       <PageHeader title={title}>{description}</PageHeader>
       {data && (
-        <div className="tiles">
+        <div className="tiles admin-tiles">
           {summary(data).map((tile) => <Stat key={tile.label} {...tile} />)}
         </div>
       )}
-      <div className="split form-first">
-        <form ref={formRef} className={editingId ? 'panel editing' : 'panel'} onSubmit={handleSubmit}>
-          <h2>{editingId ? `Edit ${noun}` : `Add ${noun}`}</h2>
+      <div className="split form-first admin-split">
+        <form ref={formRef} className={editingId ? 'panel editing admin-form' : 'panel admin-form'} onSubmit={handleSubmit}>
+          <h2 className="card-title">
+            <span className="card-icon"><Icon name={editingId ? 'edit' : 'plus'} /></span>
+            {editingId ? `Edit ${noun}` : `Add ${noun}`}
+          </h2>
           {fields.map((field) => (
             <FormField
               key={field.name}
@@ -125,6 +128,7 @@ export default function CrudPage({
         </form>
         <section className="card-table">
           <div className="toolbar">
+            <h2>All {title.toLowerCase()}</h2>
             <label className="search">
               <Icon name="search" />
               <input type="search" placeholder={`Search ${title.toLowerCase()}`}

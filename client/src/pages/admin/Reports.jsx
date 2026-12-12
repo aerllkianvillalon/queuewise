@@ -7,6 +7,7 @@ import { dateInManila, formatDate, formatHour } from '../../format.js';
 import Message from '../../components/Message.jsx';
 import Loading from '../../components/Loading.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
+import Icon from '../../components/Icon.jsx';
 import Stat from '../../components/Stat.jsx';
 
 Chart.register(BarElement, CategoryScale, LinearScale, Title, Tooltip, Legend);
@@ -47,6 +48,7 @@ export default function Reports() {
     <>
       <PageHeader title="Reports">{description}</PageHeader>
       <div className="panel range-bar">
+        <span className="range-label">Period</span>
         <div className="range-buttons" role="group" aria-label="Report period">
           {ranges.map(([value, label]) => (
             <button key={value} type="button" aria-pressed={range === value}
@@ -81,14 +83,14 @@ export default function Reports() {
   return (
     <>
       {filterBar}
-      <div className="tiles">
+      <div className="tiles admin-tiles">
         <Stat icon="ticket" label="Numbers taken" value={total} />
         <Stat icon="clock" label="Busiest hour" value={peak ? formatHour(peak.hour) : 'No data'} />
         <Stat icon="window" label="Longest average wait" value={slowest ? slowest.name : 'No data'} />
       </div>
       {!total && <p className="panel empty muted">No queue records for this period. Try another date range.</p>}
       <section className="panel">
-        <h2>Busiest hours</h2>
+        <h2 className="card-title"><span className="card-icon"><Icon name="chart" /></span>Busiest hours</h2>
         <p className="muted">Numbers taken in each hour of the day.</p>
         <div className="chart">
           <Bar options={chartOptions('Numbers taken')}
@@ -100,7 +102,7 @@ export default function Reports() {
         </div>
       </section>
       <section className="panel">
-        <h2>Average wait per counter</h2>
+        <h2 className="card-title"><span className="card-icon"><Icon name="clock" /></span>Average wait per counter</h2>
         <p className="muted">Minutes from taking a number to being called, for served students.</p>
         <div className="chart">
           <Bar options={chartOptions('Minutes')}
