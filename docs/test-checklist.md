@@ -42,3 +42,6 @@
 - [ ] User accounts: the account type cannot be changed when editing
 - [ ] Block a student account: it cannot log in
 - [ ] Rename a counter: old history keeps the old name
+- [ ] About and Privacy open from the footer, and also work without logging in
+- [ ] The footer is full width at the bottom of every page and its links match the user's role
+- [ ] Take a number: Step 2 stays locked until a counter is chosen, and the pop-up lists only that counter's services

@@ -13,7 +13,7 @@
 | --- | --- | --- | --- | --- |
 | Niño task 1: Team profile | docs/team/nino.md | `feature/nino-profile` | Dec 3 | 0 |
 | Niño task 2: Login and register | Login, Register, AuthIntro | `feature/nino-login` | Dec 6 | 4 |
-| Niño task 3: Take a number | TakeNumber, ChoiceGroup | `feature/nino-take-number` | Dec 7 | 3 |
+| Niño task 3: Take a number | TakeNumber, ChoiceGroup (ChoiceGroup was removed in the later redesign) | `feature/nino-take-number` | Dec 7 | 3 |
 | Niño task 4: My status | MyStatus, QueueLine | `feature/nino-status` | Dec 8 | 3 |
 | Niño task 5: Wait estimate | Estimate shown on the student pages | `feature/nino-estimate` | Dec 10 | 1 |
 | Niño task 6: Cancel and skipped notice | MyStatus changes (cancel, skipped notice) | `feature/nino-cancel` | Dec 11 | 1 |

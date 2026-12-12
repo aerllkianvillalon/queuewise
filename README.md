@@ -16,6 +16,8 @@ Node.js 22 (LTS) and MySQL 8.
 ## Setup
 1. Database (this **deletes and recreates** the `queuewise` database).
    In MySQL Workbench, open and run `database/schema.sql`, then `database/seed.sql`.
+   Prefer one file? `database/queuewise-export.sql` holds the same tables and sample data in one script
+   (it also deletes and recreates `queuewise`). `database/reports.sql` has the report queries on their own.
 2. API:
    - Copy `server/.env.example` to `server/.env`. Set your MySQL password and a random `JWT_SECRET` of 32 or more characters
      (the server will not start without one). To make one:

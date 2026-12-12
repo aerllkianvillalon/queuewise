@@ -15,7 +15,7 @@
 | Elle task 2: Form field and README | FormField, README.md | `feature/elle-formfield` | Dec 4 | 2 |
 | Elle task 3: Counters page | CrudPage (add and edit), ActiveBadge, Counters, utils.js | `feature/elle-counters` | Dec 7 | 3 |
 | Elle task 4: Service types page | CrudPage delete, ServiceTypes | `feature/elle-services` | Dec 8 | 2 |
-| Elle task 5: Staff accounts page | StaffAccounts | `feature/elle-staff-accounts` | Dec 9 | 2 |
+| Elle task 5: Staff accounts page | StaffAccounts (later renamed UserAccounts) | `feature/elle-staff-accounts` | Dec 9 | 2 |
 | Elle task 6: Test checklist | docs/test-checklist.md | `feature/elle-checklist` | Dec 10 | 2 |
 | Elle task 7: README final | Run steps, known limits, screenshots | `feature/elle-readme` | Dec 11 | 2 |
 
