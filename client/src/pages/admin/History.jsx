@@ -14,6 +14,15 @@ import StatusBadge from '../../components/StatusBadge.jsx';
 
 const statuses = ['waiting', 'serving', 'served', 'skipped', 'cancelled'];
 const noFilters = { counterId: '', date: '', status: '' };
+
+// The counter a staff member chose on the Staff dashboard, if it is one of theirs.
+function chosenCounter(user) {
+  let saved = '';
+  try { saved = localStorage.getItem(`qw-staff-counter-${user.id}`) || ''; } catch { /* no saved choice */ }
+  const mine = user.counter_ids || [];
+  if (mine.length === 1) return String(mine[0]);
+  return mine.map(String).includes(saved) || (!mine.length && saved) ? saved : '';
+}
 const timeOrBlank = (text) => (text ? formatTime(text) : '');
 
 const csvColumns = [
@@ -47,7 +56,8 @@ const columns = [
 export default function History() {
   const { user } = useAuth();
   const isStaff = user.role === 'staff';
-  const [filters, setFilters] = useState(noFilters);
+  const mine = isStaff ? user.counter_ids || [] : [];
+  const [filters, setFilters] = useState({ ...noFilters, counterId: isStaff ? chosenCounter(user) : '' });
   const [page, setPage] = useState(1);
   const options = useLoad('/options');
   const { data: loaded, error } = useLoad(`/history?${new URLSearchParams({ ...filters, page })}`);
@@ -76,14 +86,14 @@ export default function History() {
   return (
     <>
       <PageHeader title="Queue history">
-        {isStaff ? 'Records of the students you called, served or skipped.' : 'Find past and current queue records.'}
+        {isStaff ? 'Every record of your counters, including your colleagues\' and cancelled numbers.' : 'Find past and current queue records.'}
       </PageHeader>
       <Message text={error || options.error || exportError} />
       <div className="panel filter-card">
         <h2 className="card-title"><span className="card-icon"><Icon name="filter" /></span>Filters</h2>
         <div className="filters">
           <FormField label="Counter" placeholder="All" value={filters.counterId}
-            options={(options.data?.counters || []).map((c) => ({ value: c.id, label: c.name }))}
+            options={(options.data?.counters || []).filter((c) => !mine.length || mine.includes(c.id)).map((c) => ({ value: c.id, label: c.name }))}
             onChange={change('counterId')} />
           <FormField label="Date" type="date" value={filters.date} onChange={change('date')} />
           <FormField label="Status" placeholder="All" value={filters.status}
@@ -106,7 +116,7 @@ export default function History() {
           </button>
         </div>
         {data ? (
-          <DataTable columns={isStaff ? columns.filter((c) => c.key !== 'served_by_name') : columns} rows={data.rows} pageSize={10}
+          <DataTable columns={columns} rows={data.rows} pageSize={10}
             total={data.total} page={data.page} onPage={setPage}
             emptyText="No records match these filters. Try another date, counter or status." />
         ) : !error && <Loading />}

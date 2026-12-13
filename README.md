@@ -121,4 +121,4 @@ usually means Mark served was forgotten. It is a rough estimate. With no history
   only be changed in the database.
 - Logins have no try limit, so this app is meant for your own computer, not the public internet.
 - A forgotten Mark served within 60 minutes can still make the estimate longer.
-- Staff see only the history of records they handled themselves (called, served or skipped). Admins see every record and who handled it.
+- Staff see the full history of the counters they are assigned to: their own records, their colleagues' records and cancelled numbers. History opens on the counter they chose on the Staff dashboard. Admins see every counter.

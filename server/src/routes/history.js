@@ -17,10 +17,17 @@ async function findHistory({ counterId, date, status }, user, paging) {
   const where = [];
   const values = [];
 
-  // Staff only see the records they handled themselves. Admins see everything.
-  if (user.role === 'staff') {
-    where.push('q.served_by = ?');
-    values.push(user.id);
+  // Staff see every record of the counters they are assigned to (their own and their colleagues',
+  // cancelled numbers included), and nothing from other counters. No assigned counters = all counters.
+  const mine = user.role === 'staff' ? user.counter_ids : [];
+  if (mine.length) {
+    if (counterId && !mine.includes(toId(counterId, 'counter'))) {
+      throw new HttpError(403, 'You can only see the history of your own counters.');
+    }
+    if (!counterId) {
+      where.push('q.counter_id IN (?)');
+      values.push(mine);
+    }
   }
 
   if (counterId) {
