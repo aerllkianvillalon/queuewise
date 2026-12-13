@@ -30,7 +30,13 @@ export default function StaffDashboard() {
   const options = useLoad('/options');
   const { user } = useAuth();
   const assigned = user.counter_ids || []; // empty means this staff member can use any counter
-  const [counterId, setCounterId] = useState(assigned.length === 1 ? String(assigned[0]) : '');
+  // Starts on the counter chosen last time (kept when going to History and back).
+  const [counterId, setCounterId] = useState(() => {
+    if (assigned.length === 1) return String(assigned[0]);
+    let saved = '';
+    try { saved = localStorage.getItem(`qw-staff-counter-${user.id}`) || ''; } catch { /* no saved choice */ }
+    return !assigned.length || assigned.map(String).includes(saved) ? saved : '';
+  });
   const queue = useLoad(counterId && `/staff/counters/${counterId}/queue`, 5000);
   const [actionError, setActionError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -61,6 +67,10 @@ export default function StaffDashboard() {
   useEffect(() => {
     if (onlyOne && !counterId) setCounterId(String(counters[0].id));
   }, [onlyOne, counterId, counters]);
+  // A saved counter that no longer exists (deleted or made inactive) is dropped.
+  useEffect(() => {
+    if (counterId && options.data && !counter) setCounterId('');
+  }, [counterId, options.data, counter]);
   const intro = !counterId
     ? (onlyOne ? 'Loading your counter…' : 'Choose your counter to see its line.')
     : !queue.data ? 'Loading the line…'

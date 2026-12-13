@@ -31,6 +31,9 @@ Five tables: `counters`, `users`, `staff_counters`, `service_types`, `queue_entr
 - Every table and column, with its keys and rules: [docs/data-dictionary.md](docs/data-dictionary.md)
 - Report queries: `database/reports.sql`
 
+## Who explains what
+See [docs/file-assignments.md](docs/file-assignments.md) for the files and SQL query each member explains in the defense.
+
 ## Emerging-technology feature
 Data intelligence and data visualization, with no paid service. The wait estimate is the average service time
 of the counter's past served entries (SQL `AVG` with `GROUP BY`) times the people ahead. Reports show the busiest
@@ -86,9 +89,11 @@ The full list of checks is in [docs/test-checklist.md](docs/test-checklist.md). 
 | Admin user accounts with counters | ![accounts](docs/screenshots/05-user-accounts.png) |
 | Queue history with filters and page numbers | ![history](docs/screenshots/06-history.png) |
 | Reports with Chart.js | ![reports](docs/screenshots/07-reports.png) |
+| Reports: average wait and service time per counter | ![reports average](docs/screenshots/07b-reports-average.png) |
 | Error case: wrong password | ![login error](docs/screenshots/08-login-error.png) |
 | Error case: counter in use cannot be deleted | ![delete error](docs/screenshots/09-delete-blocked.png) |
 | Data in MySQL Workbench after a test | ![mysql](docs/screenshots/10-mysql-data.png) |
+| Report query (average wait per counter) in MySQL Workbench | ![mysql report](docs/screenshots/10b-mysql-report-query.png) |
 
 ## If the page says "Cannot reach the server"
 The API is not running or cannot start. In `server`, run `npm run dev` and read the last lines it prints.
