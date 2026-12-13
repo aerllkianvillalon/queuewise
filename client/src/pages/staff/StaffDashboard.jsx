@@ -83,7 +83,12 @@ export default function StaffDashboard() {
             locked={onlyOne}
             subtitle={`${counters.length} available`}
             items={counters.map((c) => ({ id: c.id, name: c.name, badge: c.prefix }))}
-            value={counterId} onChange={(id) => { setCounterId(id); setActionError(''); }} />
+            value={counterId} onChange={(id) => {
+              setCounterId(id);
+              setActionError('');
+              // History opens on the counter chosen here.
+              try { localStorage.setItem(`qw-staff-counter-${user.id}`, String(id)); } catch { /* the choice just is not remembered */ }
+            }} />
         </fieldset>
       )}
 

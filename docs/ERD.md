@@ -1,6 +1,6 @@
 # QueueWise ERD
 
-Final ERD (crow's foot). The image is [erd.png](erd.png). Column details are in the [data dictionary](data-dictionary.md).
+Final ERD (crow's foot), as the image [erd.png](erd.png). Column details are in the [data dictionary](data-dictionary.md).
 
 ![QueueWise ERD](erd.png)
 
