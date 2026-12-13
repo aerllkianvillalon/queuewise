@@ -32,16 +32,16 @@ const csvColumns = [
   ['Served at', (r) => timeOrBlank(r.served_at)],
 ];
 
+// Two lines in one cell keep the table from getting too wide.
+const twoLines = (main, sub) => <>{main}<small className="cell-sub">{sub}</small></>;
+
 const columns = [
-  { key: 'queue_date', label: 'Date', render: (r) => formatDate(r.queue_date) },
+  { key: 'queue_date', label: 'Taken', render: (r) => twoLines(formatDate(r.queue_date), formatTime(r.created_at)) },
   { key: 'code', label: 'Number', render: (r) => <b>{r.code}</b> },
-  { key: 'counter_name', label: 'Counter' },
-  { key: 'service_name', label: 'Service' },
-  { key: 'student_name', label: 'Student' },
-  { key: 'course', label: 'Course and section', render: formatClass },
+  { key: 'counter_name', label: 'Counter and service', render: (r) => twoLines(r.counter_name, r.service_name) },
+  { key: 'student_name', label: 'Student', render: (r) => twoLines(r.student_name, formatClass(r)) },
   { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
   { key: 'served_by_name', label: 'Handled by', render: (r) => r.served_by_name || '-' },
-  { key: 'created_at', label: 'Taken at', render: (r) => formatTime(r.created_at) },
 ];
 
 export default function History() {

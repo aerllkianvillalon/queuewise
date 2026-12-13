@@ -141,16 +141,16 @@ export default function CrudPage({
   return (
     <>
       <PageHeader title={title}>{description}</PageHeader>
+      <div ref={noticeBox} className="notice-slot">
+        <Message text={error || deleteError} />
+        <Message text={notice} type="success" />
+      </div>
       {welcome && <AdminWelcome />}
       {data && (
         <div className="tiles admin-tiles">
           {summary(data).map((tile) => <Stat key={tile.label} {...tile} />)}
         </div>
       )}
-      <div ref={noticeBox} className="notice-slot">
-        <Message text={error || deleteError} />
-        <Message text={notice} type="success" />
-      </div>
       <div className="split form-first admin-split">
         <form ref={formRef} className={editingId ? 'panel editing admin-form' : 'panel admin-form'} onSubmit={handleSubmit}>
           <h2 className="card-title">
