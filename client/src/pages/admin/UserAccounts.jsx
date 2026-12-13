@@ -64,7 +64,7 @@ export default function UserAccounts() {
           ? {
             title: 'Delete account and history?',
             message: `${r.full_name} has ${n} queue ${n === 1 ? 'record' : 'records'}. Deleting this account also permanently deletes them. History, reports and wait-time estimates will change. This cannot be undone. To keep the history, cancel and set Status to Blocked instead.`,
-            confirmLabel: 'Delete account and history',
+            confirmLabel: 'Delete all',
           }
           : {
             title: 'Delete this staff account?',
