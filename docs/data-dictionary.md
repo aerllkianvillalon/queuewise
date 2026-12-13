@@ -10,7 +10,7 @@ A service window on campus (Registrar, Cashier, Library, Clinic).
 | --- | --- | --- | --- |
 | id | INT AUTO_INCREMENT | PK | Counter id |
 | name | VARCHAR(50) | NOT NULL, UNIQUE | Counter name |
-| prefix | CHAR(1) | NOT NULL, UNIQUE | Letter at the start of its queue numbers (R-001) |
+| prefix | CHAR(1) | NOT NULL, UNIQUE | Letter at the start of its queue numbers (R-1) |
 | is_active | BOOLEAN | NOT NULL, default TRUE | FALSE hides the counter from students |
 
 ## users
@@ -66,13 +66,13 @@ One queue number taken by one student. This is the history that the wait estimat
 | service_type_id | INT | NOT NULL, part of FK (service_type_id, counter_id) | Service requested |
 | queue_date | DATE | NOT NULL | The day the number is valid |
 | queue_number | INT | NOT NULL, CHECK > 0 | Number for that counter and day |
-| ticket_code | VARCHAR(12) | NOT NULL | Copy of the code shown to the student (R-021) |
+| ticket_code | VARCHAR(12) | NOT NULL | Copy of the code shown to the student (R-21) |
 | counter_name | VARCHAR(50) | NOT NULL | Copy of the counter name when the number was taken |
 | service_name | VARCHAR(80) | NOT NULL | Copy of the service name when the number was taken |
 | status | ENUM('waiting','serving','served','skipped','cancelled') | NOT NULL, default 'waiting' | Where the number is now |
 | created_at | DATETIME | NOT NULL, default CURRENT_TIMESTAMP | When the number was taken |
 | called_at | DATETIME | NULL | When staff called it |
-| served_at | DATETIME | NULL | When staff marked it served or skipped |
+| served_at | DATETIME | NULL | When staff marked it served. Stays empty when the number is skipped or cancelled |
 | served_by | INT | NULL, FK -> users(id) | Staff member who handled it |
 | active_student_id | INT | Generated (virtual), UNIQUE `uq_one_active` | The student id while the entry is waiting or serving, otherwise NULL |
 | serving_counter_id | INT | Generated (virtual), UNIQUE `uq_one_serving` | The counter id while the entry is serving, otherwise NULL |

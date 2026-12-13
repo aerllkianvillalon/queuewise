@@ -6,17 +6,26 @@ export const useAuth = () => useContext(AuthContext);
 export const homeFor = (role) =>
   ({ student: '/take', staff: '/staff', admin: '/admin/counters' })[role];
 
+// Staff start each login on "Choose your counter"; the choice is only kept while they stay logged in.
+function forgetStaffCounter() {
+  try {
+    Object.keys(localStorage).filter((k) => k.startsWith('qw-staff-counter-')).forEach((k) => localStorage.removeItem(k));
+  } catch { /* nothing saved */ }
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('token')));
 
   function logout() {
     localStorage.removeItem('token');
+    forgetStaffCounter();
     setUser(null);
   }
 
   function startSession(data) {
     localStorage.setItem('token', data.token);
+    forgetStaffCounter();
     setUser(data.user);
   }
 
