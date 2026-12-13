@@ -73,6 +73,7 @@ export default function StaffDashboard() {
           ? `${counter ? `${counter.name} counter. ` : ''}Call students in order.`
           : 'Choose your counter, then call students in order.'}
       </PageHeader>
+      <Message text={options.error || queue.error || actionError} />
       <Greeting name={user.full_name}>{intro}</Greeting>
       {/* Everyone sees this step. With only one counter it is already chosen and locked. */}
       {counters.length > 0 && (
@@ -85,7 +86,6 @@ export default function StaffDashboard() {
             value={counterId} onChange={(id) => { setCounterId(id); setActionError(''); }} />
         </fieldset>
       )}
-      <Message text={options.error || queue.error || actionError} />
 
       {!counterId && <p className="panel empty muted">Choose a counter to see today's line.</p>}
       {counterId && !queue.data && !queue.error && <Loading />}

@@ -55,6 +55,7 @@
 - [ ] Searching, filtering or switching tabs goes back to page 1
 - [ ] Admin edits a staff account: open the dashed Counters field and tick one counter, two counters, or All counters, then Done; the list shows the names; the staff member sees only those counters
 - [ ] A student whose number was called sees "It's your turn" under the greeting on Take a number only (not on My status), and a student whose number was served sees "was served" on any page; each closes with the X and does not come back for that number
+- [ ] History: the admin sees a "Handled by" column with the staff name; a staff account sees only its own records (no column), and the CSV matches
 - [ ] History shows 10 records per page and the page numbers reach older records (more than 200); the count pill shows the total
 - [ ] Reports: an inactive counter is listed as "(inactive)" in the counter pop-up
 - [ ] Delete a counter that still has services or staff: the message says what is using it. Delete a service with queue history: the message says to set it to Inactive

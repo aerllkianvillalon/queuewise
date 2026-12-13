@@ -1,7 +1,14 @@
 # QueueWise ERD
 
+Final ERD (crow's foot). The image is [erd.png](erd.png). Column details are in the [data dictionary](data-dictionary.md).
+
+![QueueWise ERD](erd.png)
+
+The same diagram as text, so GitHub can draw it:
+
 ```mermaid
 erDiagram
+    direction LR
     users ||--o{ queue_entries : "takes (student_id)"
     users |o--o{ queue_entries : "handles (served_by)"
     counters ||--o{ service_types : offers

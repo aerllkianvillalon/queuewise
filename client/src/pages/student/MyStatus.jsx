@@ -8,6 +8,7 @@ import Message from '../../components/Message.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import QueueLine from '../../components/QueueLine.jsx';
 import Stat from '../../components/Stat.jsx';
+import StatusAlert from '../../components/StatusAlert.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import Ticket from '../../components/Ticket.jsx';
 
@@ -57,6 +58,7 @@ export default function MyStatus() {
   return (
     <div className="narrow">
       <PageHeader title="My status">This page updates every 5 seconds.</PageHeader>
+      <StatusAlert hideCalled />
       <Message text={error || cancelError} />
       <div className={serving ? 'your-turn' : undefined}>
         <Ticket code={entry.code} title={entry.counter_name} subtitle={entry.service_name}>

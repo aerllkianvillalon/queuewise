@@ -50,8 +50,8 @@ export default function TakeNumber() {
     return (
       <>
         <PageHeader title="Take a number">You can hold one number at a time.</PageHeader>
-        <Welcome name={user.full_name} active={active} />
         <StatusAlert />
+        <Welcome name={user.full_name} active={active} />
       </>
     );
   }
@@ -78,8 +78,8 @@ export default function TakeNumber() {
   return (
     <>
       <PageHeader title="Take a number">Choose a counter and a service. Your number appears right away.</PageHeader>
-      <Welcome name={user.full_name} />
       <StatusAlert />
+      <Welcome name={user.full_name} />
       <form className="st-layout" onSubmit={handleSubmit}>
         <div className="st-steps">
           <fieldset className="st-card">
