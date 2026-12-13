@@ -13,10 +13,10 @@ import Stat from '../../components/Stat.jsx';
 Chart.register(BarElement, CategoryScale, LinearScale, Title, Tooltip, Legend);
 
 // Settings shared by both charts. The heading above each chart is its title.
-const chartOptions = (yLabel) => ({
+const chartOptions = (yLabel, legend = false) => ({
   responsive: true,
   maintainAspectRatio: false,
-  plugins: { legend: { display: false } },
+  plugins: { legend: { display: legend } },
   scales: {
     x: { grid: { display: false } },
     y: { beginAtZero: true, title: { display: true, text: yLabel } },
@@ -160,16 +160,21 @@ export default function Reports() {
         </div>
       </section>
       <section className="panel">
-        <h2 className="card-title"><span className="card-icon"><Icon name="clock" /></span>{counter ? 'Average wait per service' : 'Average wait per counter'}</h2>
+        <h2 className="card-title"><span className="card-icon"><Icon name="clock" /></span>{counter ? 'Average wait and service time per service' : 'Average wait and service time per counter'}</h2>
         <p className="muted">
-          Minutes from taking a number to being called, for served students{counter ? ` at ${counter.name}` : ''}.
+          Wait is the minutes from taking a number to being called. Service is the minutes from being called to being served.
+          Served students only{counter ? `, at ${counter.name}` : ''}.
         </p>
         <div className="chart">
-          <Bar options={chartOptions('Minutes')}
+          <Bar options={chartOptions('Minutes', true)}
             data={{
               labels: data.averageWaits.map((r) => r.name),
-              datasets: [{ label: 'Minutes', backgroundColor: '#ffc94a', borderRadius: 6,
-                data: data.averageWaits.map((r) => r.avg_wait_minutes) }],
+              datasets: [
+                { label: 'Average wait', backgroundColor: '#ffc94a', borderRadius: 6,
+                  data: data.averageWaits.map((r) => r.avg_wait_minutes) },
+                { label: 'Average service time', backgroundColor: '#0f5c55', borderRadius: 6,
+                  data: data.averageWaits.map((r) => r.avg_service_minutes) },
+              ],
             }} />
         </div>
       </section>

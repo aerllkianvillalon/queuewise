@@ -10,6 +10,33 @@ Admins manage counters, service types and user accounts (students and staff), an
 - Gerald Cañonera, @Jeraldoxz
 - Elle Jude Avellana, @ellielylyly
 
+## Tech stack
+- Frontend: React 18 (Vite), React Router, Chart.js
+- Backend: Node.js 22, Express 5, JWT login, bcrypt password hashing
+- Database: MySQL 8 (mysql2). React never connects to MySQL.
+
+## How it works
+```
+React (browser)  --HTTP/JSON-->  Express API  --SQL-->  MySQL
+pages and components             routes, rules, login   queuewise database
+```
+- `client/src/pages` has one file per screen. `client/src/components` has the reusable parts that receive data through props.
+- `client/src/api/api.js` is the only place that calls the server. It adds the login token to every request.
+- `server/src/routes` has one file per area: `auth`, `options`, `queue` (students), `staff`, `admin`, `history`, `reports`.
+- Taking a number, calling the next student and saving staff assignments run inside database transactions.
+
+## Database
+Five tables: `counters`, `users`, `staff_counters`, `service_types`, `queue_entries`.
+- ERD: [docs/ERD.md](docs/ERD.md) (image: [docs/erd.png](docs/erd.png))
+- Every table and column, with its keys and rules: [docs/data-dictionary.md](docs/data-dictionary.md)
+- Report queries: `database/reports.sql`
+
+## Emerging-technology feature
+Data intelligence and data visualization, with no paid service. The wait estimate is the average service time
+of the counter's past served entries (SQL `AVG` with `GROUP BY`) times the people ahead. Reports show the busiest
+hours and the average wait and service time per counter in Chart.js charts. Without the stored history,
+students could not be told how long to wait.
+
 ## Requirements
 Node.js 22 (LTS) and MySQL 8.
 
@@ -37,7 +64,7 @@ so staff compare the number with the school ID at the counter.
 Admins can also add, edit, block and delete student and staff accounts (User accounts), and set a new
 password for anyone who forgot theirs.
 Deleting a student who has queue records also deletes those records, after a warning. Deleting a staff
-account keeps the records, because they belong to the students. Each staff account can be assigned to one counter, several counters, or all counters (stored in the `staff_counters` table; no rows means all). A student gets an "It's your turn" alert on Take a number when their number is called, and a "was served" alert on any page when it is done, and every notice in the app has a close button.
+account keeps the records, because they belong to the students. Each staff account can be assigned to one counter, several counters, or all counters (stored in the `staff_counters` table; no rows means all). A student gets an "It's your turn" alert on Take a number when their number is called, and a "was served" alert on Take a number and My status when it is done, and every notice in the app has a close button.
 
 ## More features
 - Students can cancel a waiting number, see the number being served and see if their number was skipped.
@@ -45,7 +72,23 @@ account keeps the records, because they belong to the students. Each staff accou
 - Admins can block or unblock student and staff accounts (User accounts, Status).
 - Staff and history views show the student's current name, course, section and student number.
 - Past records keep the ticket code, counter name and service name used at that time.
-- Reports can be filtered by date and by counter. History is paged by the server (10 records a page, however many exist) and can be downloaded as a CSV file with every matching record.
+- Reports can be filtered by date and by counter. History is paged by the server (10 records a page, however many exist) and can be downloaded as a CSV file with every matching record. The history shows which staff member handled each record.
+
+## Test evidence
+The full list of checks is in [docs/test-checklist.md](docs/test-checklist.md). Screenshots from our own testing are in `docs/screenshots`:
+
+| Check | Screenshot |
+| --- | --- |
+| Student takes a number and sees position and estimate | ![take](docs/screenshots/01-take-number.png) |
+| Student status while waiting | ![status](docs/screenshots/02-my-status.png) |
+| Staff calls, serves and skips | ![staff](docs/screenshots/03-staff-dashboard.png) |
+| Admin counters (create, edit, delete) | ![counters](docs/screenshots/04-admin-counters.png) |
+| Admin user accounts with counters | ![accounts](docs/screenshots/05-user-accounts.png) |
+| Queue history with filters and page numbers | ![history](docs/screenshots/06-history.png) |
+| Reports with Chart.js | ![reports](docs/screenshots/07-reports.png) |
+| Error case: wrong password | ![login error](docs/screenshots/08-login-error.png) |
+| Error case: counter in use cannot be deleted | ![delete error](docs/screenshots/09-delete-blocked.png) |
+| Data in MySQL Workbench after a test | ![mysql](docs/screenshots/10-mysql-data.png) |
 
 ## If the page says "Cannot reach the server"
 The API is not running or cannot start. In `server`, run `npm run dev` and read the last lines it prints.
@@ -78,4 +121,4 @@ usually means Mark served was forgotten. It is a rough estimate. With no history
   only be changed in the database.
 - Logins have no try limit, so this app is meant for your own computer, not the public internet.
 - A forgotten Mark served within 60 minutes can still make the estimate longer.
-- All staff can view the history of every counter.
+- Staff see only the history of records they handled themselves (called, served or skipped). Admins see every record and who handled it.

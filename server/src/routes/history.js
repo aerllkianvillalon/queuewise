@@ -12,10 +12,16 @@ const statuses = ['waiting', 'serving', 'served', 'skipped', 'cancelled'];
 // The table shows this many records per page. The client page size must match.
 const PAGE_SIZE = 10;
 
-// Runs the history query with the chosen filters. paging is { page }, or left out for every record.
-async function findHistory({ counterId, date, status }, paging) {
+// Runs the history query with the chosen filters (and the user's own limit). paging is { page }, or left out for every record.
+async function findHistory({ counterId, date, status }, user, paging) {
   const where = [];
   const values = [];
+
+  // Staff only see the records they handled themselves. Admins see everything.
+  if (user.role === 'staff') {
+    where.push('q.served_by = ?');
+    values.push(user.id);
+  }
 
   if (counterId) {
     where.push('q.counter_id = ?');
@@ -49,9 +55,10 @@ async function selectRows(filter, values, paging) {
     `SELECT q.id, q.queue_date, q.ticket_code AS code,
             q.counter_name, q.service_name, u.full_name AS student_name,
             u.student_number, u.course, u.section, q.status,
-            q.created_at, q.called_at, q.served_at
+            q.created_at, q.called_at, q.served_at, st.full_name AS served_by_name
        FROM queue_entries q
        JOIN users u ON u.id = q.student_id
+       LEFT JOIN users st ON st.id = q.served_by
       ${filter}
       ORDER BY q.created_at DESC, q.id DESC
       ${paging ? 'LIMIT ? OFFSET ?' : ''}`,
@@ -62,12 +69,12 @@ async function selectRows(filter, values, paging) {
 
 // The table on screen: one page of 10, newest first, with the total for the page numbers.
 router.get('/', async (req, res) => {
-  res.json(await findHistory(req.query, { page: Math.max(1, parseInt(req.query.page, 10) || 1) }));
+  res.json(await findHistory(req.query, req.user, { page: Math.max(1, parseInt(req.query.page, 10) || 1) }));
 });
 
 // The CSV download: every matching record.
 router.get('/export', async (req, res) => {
-  res.json((await findHistory(req.query)).rows);
+  res.json((await findHistory(req.query, req.user)).rows);
 });
 
 export default router;

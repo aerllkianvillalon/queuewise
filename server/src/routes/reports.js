@@ -37,7 +37,8 @@ router.get('/summary', async (req, res) => {
     // One bar per service of this counter. Services with no records in the range still appear.
     [averageWaits] = await pool.query(
       `SELECT s.name,
-              ROUND(AVG(TIMESTAMPDIFF(SECOND, q.created_at, q.called_at)) / 60, 1) AS avg_wait_minutes
+              ROUND(AVG(TIMESTAMPDIFF(SECOND, q.created_at, q.called_at)) / 60, 1) AS avg_wait_minutes,
+              ROUND(AVG(TIMESTAMPDIFF(SECOND, q.called_at, q.served_at)) / 60, 1) AS avg_service_minutes
          FROM service_types s
          LEFT JOIN queue_entries q
            ON q.service_type_id = s.id AND q.status = 'served'${dateFilter}
@@ -49,7 +50,8 @@ router.get('/summary', async (req, res) => {
     // The date filter is in ON, so counters with no records in the range still appear.
     [averageWaits] = await pool.query(
       `SELECT c.name,
-              ROUND(AVG(TIMESTAMPDIFF(SECOND, q.created_at, q.called_at)) / 60, 1) AS avg_wait_minutes
+              ROUND(AVG(TIMESTAMPDIFF(SECOND, q.created_at, q.called_at)) / 60, 1) AS avg_wait_minutes,
+              ROUND(AVG(TIMESTAMPDIFF(SECOND, q.called_at, q.served_at)) / 60, 1) AS avg_service_minutes
          FROM counters c
          LEFT JOIN queue_entries q
            ON q.counter_id = c.id AND q.status = 'served'${dateFilter}

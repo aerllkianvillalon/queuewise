@@ -7,9 +7,10 @@ FROM queue_entries
 GROUP BY HOUR(created_at)
 ORDER BY hour;
 
--- 2. Average wait (taken -> called) per counter, for served entries
+-- 2. Average wait (taken -> called) and average service time (called -> served) per counter
 SELECT c.name,
-       ROUND(AVG(TIMESTAMPDIFF(SECOND, q.created_at, q.called_at)) / 60, 1) AS avg_wait_minutes
+       ROUND(AVG(TIMESTAMPDIFF(SECOND, q.created_at, q.called_at)) / 60, 1) AS avg_wait_minutes,
+       ROUND(AVG(TIMESTAMPDIFF(SECOND, q.called_at, q.served_at)) / 60, 1) AS avg_service_minutes
 FROM counters c
 LEFT JOIN queue_entries q ON q.counter_id = c.id AND q.status = 'served'
 GROUP BY c.id, c.name

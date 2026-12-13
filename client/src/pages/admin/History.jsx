@@ -8,6 +8,7 @@ import Loading from '../../components/Loading.jsx';
 import FormField from '../../components/FormField.jsx';
 import Message from '../../components/Message.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { dateInManila, formatClass, formatDate, formatTime } from '../../format.js';
 import StatusBadge from '../../components/StatusBadge.jsx';
 
@@ -25,6 +26,7 @@ const csvColumns = [
   ['Course', (r) => r.course],
   ['Section', (r) => r.section],
   ['Status', (r) => r.status],
+  ['Served by', (r) => r.served_by_name],
   ['Taken at', (r) => timeOrBlank(r.created_at)],
   ['Called at', (r) => timeOrBlank(r.called_at)],
   ['Served at', (r) => timeOrBlank(r.served_at)],
@@ -38,10 +40,13 @@ const columns = [
   { key: 'student_name', label: 'Student' },
   { key: 'course', label: 'Course and section', render: formatClass },
   { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+  { key: 'served_by_name', label: 'Handled by', render: (r) => r.served_by_name || '-' },
   { key: 'created_at', label: 'Taken at', render: (r) => formatTime(r.created_at) },
 ];
 
 export default function History() {
+  const { user } = useAuth();
+  const isStaff = user.role === 'staff';
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
   const options = useLoad('/options');
@@ -70,7 +75,10 @@ export default function History() {
 
   return (
     <>
-      <PageHeader title="Queue history">Find past and current queue records.</PageHeader>
+      <PageHeader title="Queue history">
+        {isStaff ? 'Records of the students you called, served or skipped.' : 'Find past and current queue records.'}
+      </PageHeader>
+      <Message text={error || options.error || exportError} />
       <div className="panel filter-card">
         <h2 className="card-title"><span className="card-icon"><Icon name="filter" /></span>Filters</h2>
         <div className="filters">
@@ -87,7 +95,6 @@ export default function History() {
           </button>
         </div>
       </div>
-      <Message text={error || options.error || exportError} />
       <section className="card-table">
         <div className="toolbar">
           <div className="toolbar-title">
@@ -99,7 +106,7 @@ export default function History() {
           </button>
         </div>
         {data ? (
-          <DataTable columns={columns} rows={data.rows} pageSize={10}
+          <DataTable columns={isStaff ? columns.filter((c) => c.key !== 'served_by_name') : columns} rows={data.rows} pageSize={10}
             total={data.total} page={data.page} onPage={setPage}
             emptyText="No records match these filters. Try another date, counter or status." />
         ) : !error && <Loading />}
